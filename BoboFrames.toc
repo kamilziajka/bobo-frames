@@ -1,0 +1,44 @@
+## Interface: 16001
+## Title: Bobo Frames
+## Notes: Create decorative panels, backgrounds and borders for your UI.
+## Author: kamilziajka
+## Version: 0.1.0
+## X-License: MIT
+## IconTexture: Interface\AddOns\BoboFrames\Media\Icon
+## SavedVariables: BoboFramesDB
+
+Libs\LibStub\LibStub.lua
+Libs\CallbackHandler-1.0\CallbackHandler-1.0.lua
+Libs\AceDB-3.0\AceDB-3.0.lua
+Libs\AceDBOptions-3.0\AceDBOptions-3.0.xml
+Libs\AceGUI-3.0\AceGUI-3.0.xml
+Libs\AceConfigRegistry-3.0\AceConfigRegistry-3.0.xml
+Libs\AceConfigDialog-3.0\AceConfigDialog-3.0.xml
+
+Core.lua
+Log.lua
+Errors.lua
+Engine\Formula.lua
+Engine\Definition.lua
+Engine\Border.lua
+Engine\Themes.lua
+Engine\Engine.lua
+Api.lua
+App\Store.lua
+App\Library.lua
+App\ColorText.lua
+App\ColorPicker.lua
+App\ColorSwatch.lua
+App\OptionFields.lua
+App\PanelOptions.lua
+App\ThemeOptions.lua
+App\LibraryOptions.lua
+App\GeneralOptions.lua
+App\Options.lua
+App\Movers.lua
+App\Picker.lua
+App\Editor.lua
+App\Demo.lua
+App\LogWindow.lua
+App\Commands.lua
+App\Startup.lua

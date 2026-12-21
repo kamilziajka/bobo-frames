@@ -1,0 +1,8 @@
+## Interface: 16001
+## Title: Bobo Frames Example
+## Notes: Shows how another addon creates panels with the Bobo Frames API.
+## Author: kamilziajka
+## Version: 0.1.0
+## Dependencies: BoboFrames
+
+Example.lua

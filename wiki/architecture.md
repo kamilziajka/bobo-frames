@@ -1,0 +1,145 @@
+---
+type: "Reference"
+title: "Architecture"
+description: "The addon's layers, files, load order, engine, saved data, editor and events."
+generated: { by: "globu/1.4.0", at: 2026-12-21T11:43:07Z }
+---
+
+# Architecture
+
+Bobo Frames is a World of Warcraft addon for the Forever client. Version 0.1.0 has a panel engine, a public API, saved panels with profiles, attaching to other frames, themes, a library, an editor and a log window.
+
+## Layers
+
+| Layer | Files | Job |
+|---|---|---|
+| Engine | `Engine/` | Turns panel definitions into frames and reuses frames |
+| API | `Api.lua` | Gives each addon its own panels and checks input, see [API](/api.md) |
+| App | `App/` | Saved panels, profiles, editor, demo panels, log window and slash commands. It creates panels through the public API only |
+
+The app gives the API one thing back: `App/Library.lua` hands a function that lists the library to `ns.SetLibrarySource`, and `BoboFrames:ListLibrary` calls it and copies the result. This is the only call from the app into `Api.lua` that is not public. It goes through `ns` so that no other addon can replace the library. The app also uses the log, the chat output and the version from `Core.lua` and `Log.lua` through `ns`. Without the app, `ListLibrary` returns empty lists, so the engine and the API still work on their own.
+
+`BoboFrames.toc` lists the Lua files and the game loads them from top to bottom. Libraries come first, then `Core.lua`, `Log.lua`, `Errors.lua`, the engine, the API and the app, because each file uses what earlier files created.
+
+| File | Role |
+|---|---|
+| `Libs/` | Third-party libraries, unchanged |
+| `Core.lua` | Addon name, version and icon path, chat output |
+| `Media/` | The addon icon as a 64x64 32-bit TGA, shown in the addon list and the editor title |
+| `Log.lua` | Stores the last 500 log messages |
+| `Errors.lua` | Copies Lua errors from this addon into the log |
+| `Engine/Formula.lua` | Checks and calculates size formulas |
+| `Engine/Definition.lua` | Default values, input checks, copying and merging of definitions |
+| `Engine/Border.lua` | Draws a border from a border texture |
+| `Engine/Themes.lua` | The built-in themes |
+| `Engine/Engine.lua` | Creates, applies and reuses frames |
+| `Api.lua` | The global `BoboFrames` table, clients and panels |
+| `App/Store.lua` | Saved panels, themes, library and profiles |
+| `App/Library.lua` | Lists of textures, colors and formulas: built-in, registered and shared by other addons |
+| `App/ColorText.lua` | Turns colors into hex, 0 to 255 and percentage text, and back |
+| `App/ColorPicker.lua` | The color window with wheel, opacity and typed values |
+| `App/ColorSwatch.lua` | The swatch that opens the color window, as an AceGUI widget |
+| `App/OptionFields.lua` | Building blocks for settings, such as the background and border groups |
+| `App/PanelOptions.lua` | Settings of a panel |
+| `App/ThemeOptions.lua` | Settings of a theme |
+| `App/LibraryOptions.lua` | Settings of the library |
+| `App/GeneralOptions.lua` | Settings for all profiles, such as the theme for new panels |
+| `App/Options.lua` | Puts the editor's pages together |
+| `App/Movers.lua` | Overlays for dragging and resizing panels on screen |
+| `App/Picker.lua` | Chooses a frame by pointing at it |
+| `App/Editor.lua` | Opens, closes and refreshes the editor |
+| `App/Demo.lua` | One demo panel for each built-in theme |
+| `App/LogWindow.lua` | The window that shows the log |
+| `App/Commands.lua` | Slash commands, see [Usage](/usage.md) |
+| `App/Startup.lua` | Game events that start the addon |
+| `examples/` | A separate example addon that uses the public API. Not part of the addon |
+| `tests/` | Tests that run outside the game, see [Development](/development.md). Not part of the addon |
+| `scripts/` | The script that builds the release zip, see [Development](/development.md). Not part of the addon |
+
+## Shared table
+
+WoW passes every file the addon's folder name and a private table shared by all of the addon's files. The code calls that table `ns`. Keeping internals in it avoids global names that could clash with other addons.
+
+The globals are `BoboFrames`, the saved data `BoboFramesDB`, the two `SLASH_BOBOFRAMES` variables, the `SlashCmdList.BOBOFRAMES` entry and the named frames. Panels are `BoboFramesPanel1`, `BoboFramesPanel2` and so on, and the app's windows are `BoboFramesLogWindow` with its scroll frame `BoboFramesLogWindowScroll`, `BoboFramesPicker` and `BoboFramesColorPicker`. The frame names are what `/fstack` shows. The log window and the picker need a name to close on Esc through `UISpecialFrames`.
+
+The addon also uses three names outside `_G`: the AceGUI widget type `BoboFramesColorSwatch`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
+
+## Engine
+
+- **Definitions** hold only the values the caller set. Defaults are added when a panel is drawn, so a stored definition stays small.
+- **Frames are reused.** The game cannot delete a frame, so a released one goes into a pool and the next panel takes it. A protected frame is not reused, because another addon's secure button is still anchored to it.
+- **Changes are checked first.** If the game still refuses a change, the previous definition is applied again.
+- **Combat:** a protected panel is left unchanged during combat, because the game would block the change. The call returns `false` and the log gets a message.
+- **Parent:** a panel's parent is `UIParent`, the root of the UI, so panels hide with it on Alt+Z. With `hideWithTarget` the target becomes the parent, and the panel hides, fades and scales with it.
+- **Strata and level:** strata are the big drawing layers of the UI and the level orders frames inside one. Both are fixed, so a parent that changes its own does not change the panel's.
+- **Layouts:** panels set `ignoreInLayout`, so a Blizzard frame that arranges its children skips them.
+
+## Themes
+
+A panel's look is built in three steps: the default values, then the theme, then the panel's own values. Each step only holds what was set, so a panel keeps following its theme for everything it does not set itself. A theme that does not exist is skipped and logged.
+
+Themes belong to an API client, like panels. The built-in ones are shared by all clients. The app saves its themes next to the profiles in `BoboFramesDB`, so every profile can use them.
+
+## Library
+
+Panels and themes store the texture path or formula itself, not the name it has in the library. They keep working when an entry is deleted, and a definition can be used without the library. When an entry's path, color or formula changes, `App/Store.lua` replaces the old value in all saved panels and themes. Colors are matched by value, so a panel's own color that equals the old library color changes too.
+
+Other addons read the library through `BoboFrames:ListLibrary`, see [API](/api.md#library). Entries keep their source: the player's own, built-in or shared through LibSharedMedia-3.0. The player's own entries are left out until `ADDON_LOADED` has opened the saved data.
+
+Formulas are parsed by `Engine/Formula.lua` and are never run as Lua code, so one from another person cannot do anything except calculate a number.
+
+## Attaching
+
+- **Matching size** pins two opposite corners or sides of the panel to the target. The game then keeps size and position in sync without any addon code, also in combat.
+- **Formulas** need the target's size as numbers. An invisible frame covers the target, and its `OnSizeChanged` event triggers the calculation. If the game hides the size, the panel keeps the size it had. If the panel is protected, the calculation waits until combat ends.
+- **Targets** are global names such as `PlayerFrame`, or a path through named children such as `PlayerFrame.healthBar`.
+- **Waiting:** a panel whose target does not exist stays hidden. `Api.lua` looks for missing targets once a second and stops when none are left.
+- **Picking:** `App/Picker.lua` goes through all frames and keeps the visible ones under the mouse. It skips frames that cover most of the screen, frames without a name or path, the addon's own frames, forbidden frames and frames whose position the game hides.
+
+## Borders
+
+A border texture is a strip of eight square tiles: left, right, top and bottom edge, then the four corners. The top and bottom tiles are stored on their side. Corners are drawn once and edges repeat along the panel.
+
+The repeat count uses the same formula as Blizzard's `BackdropTemplate` and depends on the panel's size. The game can hide that size from addons, see [Forever client notes](/forever-client.md). The edge is then stretched instead of repeated.
+
+## Saved data
+
+`App/Store.lua` uses AceDB-3.0, the library many addons use for profiles. The game loads and saves the `BoboFramesDB` table named in the TOC file. Each profile has a `panels` table with one definition per panel name. The `global` table is shared by all profiles and holds the user's themes, the library (`background`, `border`, `color` and `formula`, each a name to value table) and the theme for new panels.
+
+`global.version` says which layout the saved panels use. When it differs from the current one, loading converts every panel in every profile once: version 2 replaced `anchor.matchSize` with `widthSource` and `heightSource`, and the padding per side with `extraWidth`, `extraHeight` and offsets. Offsets that the old layout ignored are cleared, so no panel moves.
+
+AceDB fills in defaults when it loads the saved table. A value set to `nil` while playing gets its default back only at the next load, so code that needs the default sets it directly.
+
+When the profile changes, is copied or is reset, all saved panels are released and created again. A saved panel that cannot be shown stays in the profile and the reason is printed.
+
+The libraries come from [Ace3](https://github.com/WoWUIDev/Ace3) at commit `10daff5`, with its license in `Libs/Ace3-LICENSE.txt`: LibStub, CallbackHandler-1.0, AceDB-3.0, AceDBOptions-3.0, AceGUI-3.0, AceConfigRegistry-3.0 and AceConfigDialog-3.0. When several addons bring the same library, LibStub uses the newest version that was loaded.
+
+## Editor
+
+The options files do not create buttons or sliders. They return a table that describes each setting: its type, its name and the functions that read and change it. AceConfigDialog-3.0 builds the window from that table and AceGUI-3.0 draws the controls. The table is built again on every refresh, so it always matches the saved panels. AceConfigDialog redraws the window one frame after a change or `SelectGroup`, not at once.
+
+A panel's page sets `childGroups = "tab"`, so its Placement and Look groups are drawn as tabs and not as entries in the navigation. Background and border are each one inline group. Choices are dropdowns, because AceConfigDialog draws a radio select as a titled box of its own. A description with an empty name ends a row. Color settings name the widget `BoboFramesColorSwatch` in `dialogControl`, so AceConfigDialog draws that swatch in place of AceGUI's own. It is registered with `AceGUI:RegisterWidgetType` and reports like AceGUI's swatch: `OnValueChanged` for every change and `OnValueConfirmed` when the color window closes. `Editor.Refresh` does nothing while the color window is open, because a redraw releases the swatch that the window reports to. The window asks for the refresh when it closes, and a swatch that is released closes its window.
+
+A setting that is locked, because it follows a theme or belongs to a built-in theme, gets a `disabled` function on every control in the section, except the buttons that open the library. AceConfig passes `disabled` down from a group, but a control with its own `disabled`, such as one that hides for a solid fill, does not take the group's.
+
+The editor opens on Panels the first time in a session, although General comes first in the list.
+
+The profile screen comes from AceDBOptions-3.0. Bobo Frames adds a confirmation to copying and resetting.
+
+The overlays are separate frames on top of the panels, so panels themselves never catch the mouse. Dragging changes the saved offsets, size or extra size instead of using the game's `StartMoving`, which would replace the panel's anchor. Resizing keeps the top left corner in place, whichever point the panel is anchored by.
+
+## Events
+
+Only frames can listen for game events, so `App/Startup.lua` creates one that has no size and draws nothing.
+
+- `ADDON_LOADED` fires for every addon. The handler ignores the others and stops listening after its own. An addon's saved settings are ready to read from this point on, so the handler opens the saved data and registers the editor's settings.
+- `PLAYER_LOGIN` fires once per login or `/reload`, when character data is available and the addons that load at startup have finished. The handler creates the saved panels, because frames from other addons are more likely to exist by now, and prints the version in chat.
+- `PLAYER_REGEN_DISABLED` fires when combat starts, just before the game restricts addons. The handler closes the editor and the frame picker.
+
+## Errors
+
+The game has one global error handler. `Errors.lua` wraps it: errors from a Bobo Frames file are added to the log once each, and every error is passed on to the previous handler unchanged.
+
+## Slash commands
+
+The game finds commands by name: `SLASH_<KEY>1`, `SLASH_<KEY>2` and so on hold the text to type, and `SlashCmdList.<KEY>` holds the function to run. These have to be global, so the key is the full addon name. The commands are short because panels and profiles are managed in the editor. They are listed in [Usage](/usage.md).

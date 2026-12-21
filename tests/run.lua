@@ -1,0 +1,22 @@
+local script = (arg and arg[0] or "tests/run.lua"):gsub("\\", "/")
+local root = script:match("^(.*)/tests/[^/]+$") or "."
+
+package.path = root .. "/tests/?.lua;" .. package.path
+
+local harness = require("harness")
+harness.setRoot(root)
+
+harness.testFiles = {
+	"tests/formula_test.lua",
+	"tests/definition_test.lua",
+	"tests/color_text_test.lua",
+	"tests/api_test.lua",
+	"tests/log_test.lua",
+	"tests/repo_test.lua",
+}
+
+for _, file in ipairs(harness.testFiles) do
+	assert(loadfile(harness.path(file)))()
+end
+
+os.exit(harness.run() == 0 and 0 or 1)
