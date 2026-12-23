@@ -136,6 +136,16 @@ function Frame:GetHeight()
 	return self.filled and self.filled:GetHeight() or self.height
 end
 
+function Frame:GetCenter()
+	return self.centerX, self.centerY
+end
+
+function Frame:RegisterForClicks() end
+
+function Frame:RegisterForDrag() end
+
+function Frame:SetHighlightTexture() end
+
 function Frame:GetEffectiveScale()
 	return 1
 end
@@ -221,6 +231,10 @@ function wow.install()
 
 	_G.BoboFrames = nil
 	_G.LibStub = nil
+	_G.MenuUtil = nil
+	_G.GameTooltip = nil
+	_G.GetCursorPosition = nil
+	_G.GetMinimapShape = nil
 	_G.CopyTable = nil
 	_G.strtrim = nil
 	_G.unpack = unpack or table.unpack
@@ -361,6 +375,58 @@ function wow.loadLibrary(sharedMedia)
 	wow.loadFile("App/Library.lua", wow.ADDON, ns)
 
 	return ns
+end
+
+function wow.loadMinimapButton(settings, shape)
+	local ns = wow.loadLibrary()
+	local minimap = { toggles = 0, refreshes = 0, cursorX = 0, cursorY = 0, menu = {} }
+
+	_G.Minimap = wow.newFrame("Minimap")
+	_G.Minimap:SetSize(140, 140)
+	_G.Minimap.centerX, _G.Minimap.centerY = 1000, 900
+	_G.GameTooltip = setmetatable({}, {
+		__index = function()
+			return Noop
+		end,
+	})
+
+	function _G.GetCursorPosition()
+		return minimap.cursorX, minimap.cursorY
+	end
+
+	_G.GetMinimapShape = shape and function()
+		return shape
+	end
+
+	_G.MenuUtil = {
+		CreateContextMenu = function(owner, build)
+			local menu = { CreateTitle = Noop }
+			function menu:CreateButton(text, run)
+				minimap.menu[text] = run
+			end
+			build(owner, menu)
+		end,
+	}
+
+	ns.Editor = {
+		Toggle = function()
+			minimap.toggles = minimap.toggles + 1
+		end,
+		Refresh = function()
+			minimap.refreshes = minimap.refreshes + 1
+		end,
+	}
+
+	wow.loadFile("App/GeneralOptions.lua", wow.ADDON, ns)
+	wow.loadFile("App/MinimapButton.lua", wow.ADDON, ns)
+	ns.Store.Open()
+	for key, value in pairs(settings or {}) do
+		ns.Store.GetMinimapSettings()[key] = value
+	end
+	ns.MinimapButton.Create()
+	minimap.button = _G.BoboFramesMinimapButton
+
+	return ns, minimap
 end
 
 return wow

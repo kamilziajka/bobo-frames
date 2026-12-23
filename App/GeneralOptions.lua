@@ -35,6 +35,19 @@ function GeneralOptions.Build()
 					Store.SetNewPanelTheme(name)
 				end,
 			},
+			minimapButton = {
+				type = "toggle",
+				name = "Show minimap button",
+				desc = "Left-click the button to open or close the editor. Right-click it for a menu that hides it.",
+				order = 3,
+				width = "full",
+				get = function()
+					return ns.MinimapButton.IsShown()
+				end,
+				set = function(_, shown)
+					ns.MinimapButton.SetShown(shown)
+				end,
+			},
 		},
 	}
 end

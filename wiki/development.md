@@ -16,6 +16,17 @@ New-Item -ItemType Junction -Path "C:\Program Files (x86)\World of Warcraft\_for
 
 Restart the game if it is running, so that it finds the new addon.
 
+### Switch to a worktree
+
+The game loads the folder the link points to. In Claude Code, two commands move the link:
+
+| Command | Result |
+|---|---|
+| `/link` | Links the current git worktree |
+| `/link reset` | Links the main checkout again |
+
+Run `/link reset` before removing a linked worktree, or the game does not find the addon. The skill is in `.claude/skills/link` and runs `link.ps1`, which also works by hand from a worktree: `.claude/skills/link/link.ps1`, with `-Reset` for the main checkout and `-AddOns` for a game in another place. It only replaces a link and stops when `BoboFrames` is a real folder.
+
 ## Run the example addon
 
 `examples/BoboFramesExample` is a separate addon that uses the public API. Link that folder into the AddOns folder the same way, under the name `BoboFramesExample`. It shows a panel with a gold border near the top of the screen and `/boboexample` changes its width.
@@ -37,11 +48,12 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 | `tests/color_text_test.lua` | Hex, 0 to 255 and percentage text of colors |
 | `tests/api_test.lua` | The public API: clients, panels, themes, targets, combat and the example addon |
 | `tests/log_test.lua` | The log and the error handler |
+| `tests/minimap_button_test.lua` | The minimap button's clicks, menu, dragging and position, and the setting that brings it back |
 | `tests/repo_test.lua` | The TOC file, that every source file compiles and that none has comments |
 
-`tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
+`tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.loadMinimapButton()` adds `App/GeneralOptions.lua` and `App/MinimapButton.lua`, with stand-ins for the minimap, the editor and the menu. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
 
-The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua`. It needs the Ace3 libraries and real frames, so check it in game.
+The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua` and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
 
 To add a test file, list it in `tests/run.lua`.
 

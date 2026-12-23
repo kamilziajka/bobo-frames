@@ -43,11 +43,12 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `App/PanelOptions.lua` | Settings of a panel |
 | `App/ThemeOptions.lua` | Settings of a theme |
 | `App/LibraryOptions.lua` | Settings of the library |
-| `App/GeneralOptions.lua` | Settings for all profiles, such as the theme for new panels |
+| `App/GeneralOptions.lua` | Settings for all profiles, such as the theme for new panels and the minimap button |
 | `App/Options.lua` | Puts the editor's pages together |
 | `App/Movers.lua` | Overlays for dragging and resizing panels on screen |
 | `App/Picker.lua` | Chooses a frame by pointing at it |
 | `App/Editor.lua` | Opens, closes and refreshes the editor |
+| `App/MinimapButton.lua` | The button at the minimap and its menu |
 | `App/Demo.lua` | One demo panel for each built-in theme |
 | `App/LogWindow.lua` | The window that shows the log |
 | `App/Commands.lua` | Slash commands, see [Usage](/usage.md) |
@@ -60,7 +61,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 
 WoW passes every file the addon's folder name and a private table shared by all of the addon's files. The code calls that table `ns`. Keeping internals in it avoids global names that could clash with other addons.
 
-The globals are `BoboFrames`, the saved data `BoboFramesDB`, the two `SLASH_BOBOFRAMES` variables, the `SlashCmdList.BOBOFRAMES` entry and the named frames. Panels are `BoboFramesPanel1`, `BoboFramesPanel2` and so on, and the app's windows are `BoboFramesLogWindow` with its scroll frame `BoboFramesLogWindowScroll`, `BoboFramesPicker` and `BoboFramesColorPicker`. The frame names are what `/fstack` shows. The log window and the picker need a name to close on Esc through `UISpecialFrames`.
+The globals are `BoboFrames`, the saved data `BoboFramesDB`, the two `SLASH_BOBOFRAMES` variables, the `SlashCmdList.BOBOFRAMES` entry and the named frames. Panels are `BoboFramesPanel1`, `BoboFramesPanel2` and so on, and the app's windows are `BoboFramesLogWindow` with its scroll frame `BoboFramesLogWindowScroll`, `BoboFramesPicker` and `BoboFramesColorPicker`. The minimap button is `BoboFramesMinimapButton`. The frame names are what `/fstack` shows. The log window and the picker need a name to close on Esc through `UISpecialFrames`.
 
 The addon also uses three names outside `_G`: the AceGUI widget type `BoboFramesColorSwatch`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
 
@@ -104,7 +105,7 @@ The repeat count uses the same formula as Blizzard's `BackdropTemplate` and depe
 
 ## Saved data
 
-`App/Store.lua` uses AceDB-3.0, the library many addons use for profiles. The game loads and saves the `BoboFramesDB` table named in the TOC file. Each profile has a `panels` table with one definition per panel name. The `global` table is shared by all profiles and holds the user's themes, the library (`background`, `border`, `color` and `formula`, each a name to value table) and the theme for new panels.
+`App/Store.lua` uses AceDB-3.0, the library many addons use for profiles. The game loads and saves the `BoboFramesDB` table named in the TOC file. Each profile has a `panels` table with one definition per panel name. The `global` table is shared by all profiles and holds the user's themes, the library (`background`, `border`, `color` and `formula`, each a name to value table), the theme for new panels and `minimap`, which holds the minimap button's `hide` flag and its `angle` in degrees, counted counterclockwise from the right. The default is 135, the top left.
 
 `global.version` says which layout the saved panels use. When it differs from the current one, loading converts every panel in every profile once: version 2 replaced `anchor.matchSize` with `widthSource` and `heightSource`, and the padding per side with `extraWidth`, `extraHeight` and offsets. Offsets that the old layout ignored are cleared, so no panel moves.
 
@@ -128,12 +129,18 @@ The profile screen comes from AceDBOptions-3.0. Bobo Frames adds a confirmation 
 
 The overlays are separate frames on top of the panels, so panels themselves never catch the mouse. Dragging changes the saved offsets, size or extra size instead of using the game's `StartMoving`, which would replace the panel's anchor. Resizing keeps the top left corner in place, whichever point the panel is anchored by.
 
+## Minimap button
+
+Ace3 has no minimap button, so `App/MinimapButton.lua` draws one from the game's own minimap textures. The saved angle decides where it sits: on a circle around a round minimap and on the edge of any other shape. Addons that change the shape tell others through the global function `GetMinimapShape`, so the button is created at `PLAYER_LOGIN`, when they have loaded. Dragging turns the cursor's position into a new angle.
+
+The menu comes from the game's `MenuUtil.CreateContextMenu`. The menu and the setting in General both change the same `hide` flag.
+
 ## Events
 
 Only frames can listen for game events, so `App/Startup.lua` creates one that has no size and draws nothing.
 
 - `ADDON_LOADED` fires for every addon. The handler ignores the others and stops listening after its own. An addon's saved settings are ready to read from this point on, so the handler opens the saved data and registers the editor's settings.
-- `PLAYER_LOGIN` fires once per login or `/reload`, when character data is available and the addons that load at startup have finished. The handler creates the saved panels, because frames from other addons are more likely to exist by now, and prints the version in chat.
+- `PLAYER_LOGIN` fires once per login or `/reload`, when character data is available and the addons that load at startup have finished. The handler creates the saved panels, because frames from other addons are more likely to exist by now, creates the minimap button and prints the version in chat.
 - `PLAYER_REGEN_DISABLED` fires when combat starts, just before the game restricts addons. The handler closes the editor and the frame picker.
 
 ## Errors

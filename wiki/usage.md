@@ -15,6 +15,14 @@ Download `BoboFrames-<version>.zip` from the Releases page on GitHub and unpack 
 
 Type `/bobo` to open the editor and again to close it. `/boboframes` does the same thing.
 
+The button with the addon icon at the minimap works too:
+
+- Left-click opens or closes the editor.
+- Right-click opens a menu with **Hide minimap button**.
+- Drag it to move it around the minimap. It starts at the top left.
+
+To bring a hidden button back, type `/bobo`, open **General** and turn on **Show minimap button**.
+
 The editor cannot be opened during combat and closes when combat starts. Choosing a frame is cancelled then too.
 
 ## Panels
@@ -114,6 +122,8 @@ The game's own color codes for text, such as `|cAARRGGBB`, put the opacity first
 ## General settings
 
 **General** in the editor holds settings for all profiles. **Theme for new panels** is the theme a new panel starts with, Blizzard Tooltip unless you change it. **None** starts new panels with the default look. Panels you already have keep theirs. Deleting the chosen theme sets it back to Blizzard Tooltip.
+
+**Show minimap button** shows or hides the button at the minimap.
 
 ## Library
 
