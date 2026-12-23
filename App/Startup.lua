@@ -12,6 +12,7 @@ eventFrame:SetScript("OnEvent", function(self, event, loadedAddon)
 	elseif event == "PLAYER_LOGIN" then
 		ns:Print("version " .. ns.version .. " loaded. Type /bobo to open the editor.")
 		ns.Store:Rebuild()
+		ns.MinimapButton.Create()
 	elseif event == "PLAYER_REGEN_DISABLED" then
 		ns.Editor.CloseForCombat()
 	end

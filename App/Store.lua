@@ -11,6 +11,7 @@ local DEFAULTS = {
 		themes = {},
 		library = { background = {}, border = {}, formula = {}, color = {} },
 		newPanelTheme = NEW_PANEL_THEME,
+		minimap = { hide = false, angle = 135 },
 	},
 }
 local MAX_NAME_LENGTH = 40
@@ -389,6 +390,10 @@ end
 
 function Store.SetNewPanelTheme(name)
 	db.global.newPanelTheme = name
+end
+
+function Store.GetMinimapSettings()
+	return db.global.minimap
 end
 
 function Store.IsTheme(name)

@@ -1,5 +1,10 @@
 # Knowledge base update log
 
+## 2026-12-23
+
+* **Update**: Documented the `/link` skill that switches the game between a worktree and the main checkout.
+* **Update**: Documented the minimap button, its setting, its saved data and the client's menu function.
+
 ## 2026-12-21
 
 * **Update**: Checked every page against the code and corrected the API, usage and architecture pages: the full list of global names, what `IsShown`, `GetDefinition` and `FillDefaults` return, what error messages name, and editor details such as saving a theme, the color list and the library.
