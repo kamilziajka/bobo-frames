@@ -25,7 +25,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 |---|---|
 | `Libs/` | Third-party libraries, unchanged |
 | `Core.lua` | Addon name, version and icon path, chat output |
-| `Media/` | The addon icon as a 64x64 32-bit TGA, shown in the addon list and the editor title |
+| `Media/` | The addon icon as a 64x64 32-bit TGA, shown in the addon list, the editor title, the About page and the minimap button |
 | `Log.lua` | Stores the last 500 log messages |
 | `Errors.lua` | Copies Lua errors from this addon into the log |
 | `Engine/Formula.lua` | Checks and calculates size formulas |
@@ -46,6 +46,8 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `App/ThemeOptions.lua` | Settings of a theme |
 | `App/LibraryOptions.lua` | Settings of the library |
 | `App/GeneralOptions.lua` | Settings for all profiles, such as the theme for new panels and the minimap button |
+| `App/AboutHeader.lua` | The top of the About page with the addon's icon, name and version in the right corner, as an AceGUI widget |
+| `App/AboutOptions.lua` | The About page with help and support |
 | `App/Options.lua` | Puts the editor's pages together |
 | `App/Movers.lua` | Overlays for dragging and resizing panels on screen |
 | `App/Picker.lua` | Chooses a frame by pointing at it |
@@ -65,7 +67,7 @@ WoW passes every file the addon's folder name and a private table shared by all 
 
 The globals are `BoboFrames`, the saved data `BoboFramesDB`, the two `SLASH_BOBOFRAMES` variables, the `SlashCmdList.BOBOFRAMES` entry and the named frames. Panels are `BoboFramesPanel1`, `BoboFramesPanel2` and so on, and the app's windows are `BoboFramesLogWindow` with its scroll frame `BoboFramesLogWindowScroll`, `BoboFramesPicker` and `BoboFramesColorPicker`. The minimap button is `BoboFramesMinimapButton`. The frame names are what `/fstack` shows. The log window and the picker need a name to close on Esc through `UISpecialFrames`.
 
-The addon also uses five names outside `_G`: the AceGUI widget types `BoboFramesColorSwatch` and `BoboFramesHelpBox`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
+The addon also uses these names outside `_G`: the AceGUI widget types `BoboFramesColorSwatch`, `BoboFramesHelpBox` and `BoboFramesAboutHeader`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
 
 ## Engine
 
@@ -137,6 +139,8 @@ A panel's page sets `childGroups = "tab"`, so its Placement and Look groups are 
 A setting that is locked, because it follows a theme or belongs to a built-in theme, gets a `disabled` function on every control in the section, except the buttons that open the library. AceConfig passes `disabled` down from a group, but a control with its own `disabled`, such as one that hides for a solid fill, does not take the group's.
 
 The editor opens on Panels the first time in a session, although General comes first in the list.
+
+The About page has the order `-1`, which AceConfigDialog sorts after every positive order, so it stays last. Its email and blog fields are inputs with `set = false`. AceConfigDialog makes those read-only, and AceGUI selects the whole text on a click. An addon cannot open a browser, so copying is the only way to follow a link.
 
 The profile screen comes from AceDBOptions-3.0. Bobo Frames adds a confirmation to copying and resetting.
 
