@@ -23,6 +23,10 @@ function Texture:SetTexture(texture)
 	self.texture = texture
 end
 
+function Texture:SetAtlas(atlas)
+	self.atlas = atlas
+end
+
 function Texture:SetVertexColor(r, g, b, a)
 	self.color = { r = r, g = g, b = b, a = a }
 end
@@ -334,12 +338,20 @@ local function DeepCopy(value)
 	return copy
 end
 
-local function NewAceDB()
+local function NewAceDB(saved)
 	local AceDB = {}
 
 	function AceDB:New(_, defaults)
 		local db = { global = DeepCopy(defaults.global), profile = DeepCopy(defaults.profile), profiles = {} }
 		db.profiles.Default = db.profile
+		for key, value in pairs(saved and saved.global or {}) do
+			db.global[key] = DeepCopy(value)
+		end
+		for name, profile in pairs(saved and saved.profiles or {}) do
+			db.profiles[name] = DeepCopy(profile)
+		end
+		db.profile = db.profiles.Default
+		wow.db = db
 		db.RegisterCallback = Noop
 
 		function db:GetCurrentProfile()
@@ -352,9 +364,9 @@ local function NewAceDB()
 	return AceDB
 end
 
-function wow.loadLibrary(sharedMedia)
+function wow.loadLibrary(sharedMedia, saved)
 	local ns = wow.loadApi()
-	local libraries = { ["AceDB-3.0"] = NewAceDB(), ["LibSharedMedia-3.0"] = sharedMedia }
+	local libraries = { ["AceDB-3.0"] = NewAceDB(saved), ["LibSharedMedia-3.0"] = sharedMedia }
 
 	function _G.LibStub(name, silent)
 		local library = libraries[name]
@@ -371,6 +383,7 @@ function wow.loadLibrary(sharedMedia)
 		return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 	end
 
+	wow.loadFile("App/Links.lua", wow.ADDON, ns)
 	wow.loadFile("App/Store.lua", wow.ADDON, ns)
 	wow.loadFile("App/Library.lua", wow.ADDON, ns)
 

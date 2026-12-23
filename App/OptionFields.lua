@@ -87,6 +87,20 @@ local function Recall(memory, source, section)
 	return memory[source.key] and memory[source.key][section]
 end
 
+local function RememberSection(memory, source, section)
+	Remember(memory, source, section, {
+		value = source.GetOwn()[section],
+		links = ns.Links.CollectSection(section, source.GetLink),
+	})
+end
+
+local function RecallSection(memory, source, section)
+	local saved = Recall(memory, source, section)
+	if saved then
+		return ns.Links.Refresh(section, saved.value, saved.links, ns.Library.Get)
+	end
+end
+
 local function IsInherited(source, section)
 	return source.SetSection ~= nil and source.GetOwn()[section] == nil
 end
@@ -106,29 +120,46 @@ local function SourceChoice(source, section)
 		end,
 		set = function(_, choice)
 			if choice == INHERITED then
-				Remember(customSections, source, section, source.GetOwn()[section])
+				RememberSection(customSections, source, section)
 				source.SetSection(section, nil)
 			elseif IsInherited(source, section) then
-				local value = Recall(customSections, source, section)
+				local value, links = RecallSection(customSections, source, section)
 				if value == nil then
 					value = source.Get()[section]
+					links = ns.Links.CollectSection(section, source.GetLink)
 				end
-				source.SetSection(section, value)
+				source.SetSection(section, value, links)
 			end
 		end,
 	}
 end
 
-local function TextureSelect(source, section, order)
+local function LibrarySelect(source, section, field, kind, name, order)
+	local key = ns.Links.GetKey(section, field)
 	local function GetCurrent()
-		return source.Get()[section].texture
+		local definition = source.Get()
+		local values = section and definition[section] or definition
+		return values[field], source.GetLink(key)
 	end
 
-	local option = Select(source, section, "texture", "Texture", order, function()
-		return ns.Library.GetChoices(section, GetCurrent())
+	local option = Select(source, section, field, name, order, function()
+		return ns.Library.GetChoices(kind, GetCurrent())
 	end, function()
-		return ns.Library.GetChoiceOrder(section, GetCurrent())
+		return ns.Library.GetChoiceOrder(kind, GetCurrent())
 	end)
+	option.get = function()
+		return ns.Library.GetChoiceKey(kind, GetCurrent())
+	end
+	option.set = function(_, choice)
+		local value, id = ns.Library.ResolveChoice(kind, choice)
+		source.Change(NestChanges(section, field, value), { [key] = id })
+	end
+
+	return option
+end
+
+local function TextureSelect(source, section, order)
+	local option = LibrarySelect(source, section, "texture", section, "Texture", order)
 	option.width = WIDE
 
 	return option
@@ -157,9 +188,10 @@ local function SectionToggle(source, section, name)
 		end,
 		set = function(_, enabled)
 			if enabled then
-				source.Change({ [section] = Recall(removedSections, source, section) or {} })
+				local value, links = RecallSection(removedSections, source, section)
+				source.Change({ [section] = value or {} }, links)
 			else
-				Remember(removedSections, source, section, source.GetOwn()[section])
+				RememberSection(removedSections, source, section)
 				source.Change({ [section] = false })
 			end
 		end,
@@ -189,17 +221,22 @@ local function Group(name, order, args)
 end
 
 local function AddColor(args, source, section, order)
+	local link = ns.Links.GetKey(section, "color")
 	local function GetColor()
 		return source.Get()[section].color
 	end
 	local function GetChoice()
+		local key = ns.Library.GetChoiceKey("color", nil, source.GetLink(link))
+		if key then
+			return key
+		end
 		if Recall(colorModes, source, section) == CUSTOM then
 			return CUSTOM
 		end
-		return ns.Library.FindColorKey(GetColor()) or CUSTOM
+		return ns.Library.FindBuiltInColorKey(GetColor()) or CUSTOM
 	end
-	local function GetOwnName()
-		return ns.Library.GetOwnColorName(GetChoice())
+	local function GetOwnId()
+		return ns.Library.GetOwnColorId(GetChoice())
 	end
 
 	args.color = {
@@ -223,9 +260,11 @@ local function AddColor(args, source, section, order)
 		set = function(_, choice)
 			if choice == CUSTOM then
 				Remember(colorModes, source, section, CUSTOM)
+				source.Change({ [section] = { color = GetColor() } })
 			else
+				local color, id = ns.Library.GetColor(choice)
 				Remember(colorModes, source, section, nil)
-				source.Change({ [section] = { color = ns.Library.GetColor(choice) } })
+				source.Change({ [section] = { color = color } }, { [link] = id })
 			end
 		end,
 	}
@@ -246,10 +285,10 @@ local function AddColor(args, source, section, order)
 		order = order + 1,
 		width = 0.3,
 		hidden = function()
-			return GetOwnName() == nil
+			return GetOwnId() == nil
 		end,
 		func = function()
-			ns.Editor.SelectLibrary("color", GetOwnName())
+			ns.Editor.SelectLibrary("color", GetOwnId())
 		end,
 	}
 
@@ -311,12 +350,20 @@ function Fields.BuildBackground(source)
 	return BuildSection(source, "background", "Background", 30, args)
 end
 
+local function HideForAtlas(source, option)
+	option.hidden = function()
+		return tostring(source.Get().border.texture):find("^atlas:") ~= nil
+	end
+
+	return option
+end
+
 function Fields.BuildBorder(source)
 	local args = {
 		texture = TextureSelect(source, "border", 10),
 		addTexture = AddToLibrary("border", 11),
 		textureBreak = Break(12),
-		size = Range(source, "border", "size", "Thickness", 30, 1, 10000, 1, 64),
+		size = HideForAtlas(source, Range(source, "border", "size", "Thickness", 30, 1, 10000, 1, 64)),
 	}
 	AddColor(args, source, "border", 20)
 
@@ -357,6 +404,7 @@ end
 Fields.Field = Field
 Fields.Range = Range
 Fields.Select = Select
+Fields.LibrarySelect = LibrarySelect
 Fields.Color = Color
 Fields.Break = Break
 Fields.WIDE = WIDE

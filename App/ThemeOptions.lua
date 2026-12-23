@@ -17,6 +17,7 @@ local function CreateReadOnlySource(name)
 		GetOwn = function()
 			return Store.GetTheme(name)
 		end,
+		GetLink = function() end,
 		Change = function() end,
 	}
 end
@@ -30,8 +31,11 @@ local function CreateSource(name)
 		GetOwn = function()
 			return Store.GetTheme(name)
 		end,
-		Change = function(changes)
-			local problem = Store.ChangeTheme(name, changes)
+		GetLink = function(key)
+			return Store.GetThemeLink(name, key)
+		end,
+		Change = function(changes, links)
+			local problem = Store.ChangeTheme(name, changes, links)
 			if problem then
 				ns:Print(problem .. ".")
 			end

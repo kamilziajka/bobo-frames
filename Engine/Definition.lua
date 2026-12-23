@@ -6,6 +6,7 @@ ns.Definition = Definition
 local MAX_SIZE = 10000
 local MAX_OFFSET = 10000
 local MAX_LEVEL = 10000
+local ATLAS_PATTERN = "^atlas:(.+)$"
 
 local DEFAULTS = {
 	width = 200,
@@ -82,9 +83,23 @@ local function Text(value)
 	end
 end
 
+function Definition.GetAtlas(texture)
+	return type(texture) == "string" and texture:match(ATLAS_PATTERN) or nil
+end
+
+local function IsTextureFile(value)
+	return type(value) == "number" or (type(value) == "string" and value ~= "" and not value:find("^atlas:"))
+end
+
 local function Texture(value)
-	if type(value) ~= "number" and (type(value) ~= "string" or value == "") then
+	if not IsTextureFile(value) then
 		return "must be a texture path or file ID"
+	end
+end
+
+local function BorderTexture(value)
+	if not IsTextureFile(value) and not Definition.GetAtlas(value) then
+		return "must be a texture path, file ID or atlas:name"
 	end
 end
 
@@ -132,7 +147,7 @@ local SCHEMA = {
 		},
 		border = {
 			optional = true,
-			fields = { texture = Texture, color = COLOR, size = Size },
+			fields = { texture = BorderTexture, color = COLOR, size = Size },
 		},
 	},
 }

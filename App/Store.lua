@@ -1,5 +1,7 @@
 local _, ns = ...
 
+local Links = ns.Links
+
 local Store = {}
 ns.Store = Store
 
@@ -18,7 +20,8 @@ local MAX_NAME_LENGTH = 40
 local DUPLICATE_OFFSET = 20
 local ATTACH_EXTRA = 12
 local SCREEN = "UIParent"
-local SAVED_VERSION = 2
+local SAVED_VERSION = 3
+local ID_PATTERN = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
 
 local client = BoboFrames:NewClient(ns.name)
 local builtInThemes = BoboFrames:GetBuiltInThemes()
@@ -56,14 +59,14 @@ local function GetScreenPlacement(frame)
 end
 
 local function ShowPanel(id)
-	local created, message = pcall(client.CreatePanel, client, id, db.profile.panels[id])
+	local created, message = pcall(client.CreatePanel, client, id, Links.Strip(db.profile.panels[id]))
 	if not created then
 		ns:Print("could not show a saved panel. " .. CleanMessage(message))
 	end
 end
 
 local function RegisterTheme(name)
-	local registered, message = pcall(client.SetTheme, client, name, db.global.themes[name])
+	local registered, message = pcall(client.SetTheme, client, name, Links.Strip(db.global.themes[name]))
 	if not registered then
 		ns:Print("could not load a saved theme. " .. CleanMessage(message))
 	end
@@ -156,17 +159,71 @@ local function ConvertPadding(definition)
 	anchor.padding = nil
 end
 
-local function ConvertSavedPanels()
-	if db.global.version ~= SAVED_VERSION then
+local function VisitSavedRecords(visit)
+	VisitSavedPanels(visit)
+	for _, theme in pairs(db.global.themes) do
+		visit(theme)
+	end
+end
+
+local function NewId(entries)
+	local id
+	repeat
+		id = ID_PATTERN:gsub("[xy]", function(digit)
+			return ("%x"):format(digit == "x" and math.random(0, 15) or math.random(8, 11))
+		end)
+	until not entries[id]
+
+	return id
+end
+
+local function IsSameValue(kind, first, second)
+	if kind == "color" then
+		return ns.Library.IsSameColor(first, second)
+	end
+
+	return first == second
+end
+
+local function ConvertLibrary()
+	local order = {}
+	for kind, values in pairs(db.global.library) do
+		local entries = {}
+		order[kind] = {}
+		for _, name in ipairs(SortedKeys(values)) do
+			local id = NewId(entries)
+			entries[id] = { name = name, value = values[name] }
+			table.insert(order[kind], id)
+		end
+		db.global.library[kind] = entries
+	end
+
+	VisitSavedRecords(function(record)
+		Links.Match(record, function(kind, value)
+			for _, id in ipairs(order[kind]) do
+				if IsSameValue(kind, db.global.library[kind][id].value, value) then
+					return id
+				end
+			end
+		end)
+	end)
+end
+
+local function ConvertSavedData()
+	local version = db.global.version or 1
+	if version < 2 then
 		VisitSavedPanels(ConvertMatchSize)
 		VisitSavedPanels(ConvertPadding)
-		db.global.version = SAVED_VERSION
 	end
+	if version < 3 then
+		ConvertLibrary()
+	end
+	db.global.version = SAVED_VERSION
 end
 
 function Store.Open()
 	db = LibStub("AceDB-3.0"):New("BoboFramesDB", DEFAULTS, true)
-	ConvertSavedPanels()
+	ConvertSavedData()
 	db.RegisterCallback(Store, "OnProfileChanged", "Rebuild")
 	db.RegisterCallback(Store, "OnProfileCopied", "Rebuild")
 	db.RegisterCallback(Store, "OnProfileReset", "Rebuild")
@@ -201,7 +258,12 @@ function Store.GetPanel(id)
 end
 
 function Store.GetDefinition(id)
-	return CopyTable(db.profile.panels[id])
+	return Links.Strip(db.profile.panels[id])
+end
+
+function Store.GetPanelLink(id, key)
+	local record = db.profile.panels[id]
+	return Links.Find(record, record.theme and db.global.themes[record.theme], key)
 end
 
 function Store.GetFullDefinition(id)
@@ -210,7 +272,7 @@ function Store.GetFullDefinition(id)
 		return panel:GetFullDefinition()
 	end
 
-	return BoboFrames:FillDefaults(db.profile.panels[id])
+	return BoboFrames:FillDefaults(Store.GetDefinition(id))
 end
 
 function Store.FindPanelNameProblem(id)
@@ -234,7 +296,7 @@ function Store.RemovePanel(id)
 end
 
 function Store.RenamePanel(id, newId)
-	local definition = Store.GetDefinition(id)
+	local definition = CopyTable(db.profile.panels[id])
 	ReleasePanel(id)
 	db.profile.panels[id] = nil
 	Store.AddPanel(newId, definition)
@@ -250,14 +312,14 @@ function Store.DuplicatePanel(id)
 	return newId
 end
 
-function Store.ChangePanel(id, changes)
+function Store.ChangePanel(id, changes, links)
 	local panel = client:GetPanel(id)
 	local wasWaiting = not panel or panel:IsWaiting()
 	local worked, result
 	if panel then
 		worked, result = pcall(panel.Update, panel, changes)
 	else
-		local definition = BoboFrames:MergeDefinitions(db.profile.panels[id], changes)
+		local definition = BoboFrames:MergeDefinitions(Store.GetDefinition(id), changes)
 		worked, result = pcall(client.CreatePanel, client, id, definition)
 		panel = result
 	end
@@ -265,7 +327,9 @@ function Store.ChangePanel(id, changes)
 		return CleanMessage(result)
 	end
 
+	local previous = db.profile.panels[id].links
 	db.profile.panels[id] = panel:GetDefinition()
+	Links.Update(db.profile.panels[id], previous, changes, links)
 
 	if panel:IsWaiting() ~= wasWaiting then
 		NotifyPanelsChanged()
@@ -342,26 +406,33 @@ local function ReplaceDefinition(id, definition)
 end
 
 function Store.SetPanelTheme(id, name)
-	local definition = Store.GetDefinition(id)
+	local definition = CopyTable(db.profile.panels[id])
 	definition.theme = name
 	ReplaceDefinition(id, definition)
 end
 
-function Store.SetPanelSection(id, section, value)
-	local definition = Store.GetDefinition(id)
+function Store.SetPanelSection(id, section, value, links)
+	local definition = CopyTable(db.profile.panels[id])
 	definition[section] = value
+	Links.SetSection(definition, section, links)
 	ReplaceDefinition(id, definition)
 end
 
 function Store.SavePanelStyle(id)
 	local full = Store.GetFullDefinition(id)
 	local name = IsTheme(id) and FindFreeName(id, IsTheme) or id
-	Store.AddTheme(name, { background = full.background, border = full.border })
+	local style = { background = full.background, border = full.border }
+	local definition = CopyTable(db.profile.panels[id])
+	for _, section in ipairs({ "background", "border" }) do
+		Links.SetSection(style, section, Links.CollectSection(section, function(key)
+			return Store.GetPanelLink(id, key)
+		end))
+		definition[section] = nil
+		Links.SetSection(definition, section)
+	end
+	Store.AddTheme(name, style)
 
-	local definition = Store.GetDefinition(id)
 	definition.theme = name
-	definition.background = nil
-	definition.border = nil
 	ReplaceDefinition(id, definition)
 
 	return name
@@ -405,7 +476,11 @@ function Store.FindThemeNameProblem(name)
 end
 
 function Store.GetTheme(name)
-	return CopyTable(db.global.themes[name] or builtInThemes[name])
+	return Links.Strip(db.global.themes[name] or builtInThemes[name])
+end
+
+function Store.GetThemeLink(name, key)
+	return Links.Find(db.global.themes[name], nil, key)
 end
 
 function Store.GetFullTheme(name)
@@ -429,19 +504,20 @@ function Store.AddTheme(name, style)
 	NotifyPanelsChanged()
 end
 
-function Store.ChangeTheme(name, changes)
-	local style = BoboFrames:MergeDefinitions(db.global.themes[name], changes)
+function Store.ChangeTheme(name, changes, links)
+	local style = BoboFrames:MergeDefinitions(Store.GetTheme(name), changes)
 	local worked, message = pcall(client.SetTheme, client, name, style)
 	if not worked then
 		return CleanMessage(message)
 	end
 
+	Links.Update(style, db.global.themes[name].links, changes, links)
 	db.global.themes[name] = style
 end
 
 function Store.DuplicateTheme(name)
 	local newName = FindFreeName(name, IsTheme)
-	Store.AddTheme(newName, Store.GetTheme(name))
+	Store.AddTheme(newName, CopyTable(db.global.themes[name] or builtInThemes[name]))
 
 	return newName
 end
@@ -482,57 +558,40 @@ end
 
 function Store.FindLibraryNameProblem(kind, name)
 	return FindNameProblem(name, "library entry", function(candidate)
-		return db.global.library[kind][candidate] ~= nil
+		for _, entry in pairs(db.global.library[kind]) do
+			if entry.name == candidate then
+				return true
+			end
+		end
+		return false
 	end)
 end
 
-local function ReplaceTexture(style, section, value, newValue)
-	if style[section] and style[section].texture == value then
-		style[section].texture = newValue
-	end
+function Store.AddLibraryEntry(kind, name, value)
+	local entries = db.global.library[kind]
+	local id = NewId(entries)
+	entries[id] = { name = name, value = value }
+
+	return id
 end
 
-local function ReplaceColor(style, value, newValue)
-	for _, section in ipairs({ "background", "border" }) do
-		local settings = style[section]
-		if settings and ns.Library.IsSameColor(settings.color, value) then
-			settings.color = CopyTable(newValue)
-		end
-	end
-end
-
-local function ReplaceInStyle(kind, style, value, newValue)
-	if kind == "color" then
-		ReplaceColor(style, value, newValue)
-	else
-		ReplaceTexture(style, kind, value, newValue)
-	end
-end
-
-local function ReplaceFormula(definition, value, newValue)
-	for _, field in ipairs({ "widthFormula", "heightFormula" }) do
-		if definition[field] == value then
-			definition[field] = newValue
-		end
-	end
-end
-
-function Store.ReplaceValue(kind, value, newValue)
-	if kind == "formula" then
-		VisitSavedPanels(function(definition)
-			ReplaceFormula(definition, value, newValue)
-		end)
-	else
-		VisitSavedPanels(function(definition)
-			ReplaceInStyle(kind, definition, value, newValue)
-		end)
-		for name, style in pairs(db.global.themes) do
-			ReplaceInStyle(kind, style, value, newValue)
-			RegisterTheme(name)
-		end
+function Store.ChangeLibraryEntry(kind, id, value)
+	db.global.library[kind][id].value = value
+	VisitSavedRecords(function(record)
+		Links.Replace(record, kind, id, value)
+	end)
+	for name in pairs(db.global.themes) do
+		RegisterTheme(name)
 	end
 
 	Store:Rebuild()
+end
+
+function Store.RemoveLibraryEntry(kind, id)
+	db.global.library[kind][id] = nil
+	VisitSavedRecords(function(record)
+		Links.Remove(record, kind, id)
+	end)
 end
 
 function Store.GetProfileOptions()
