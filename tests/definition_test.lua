@@ -51,7 +51,27 @@ test("definition: names the field that is wrong", function()
 		Definition.FindProblem({ background = { color = { r = 2 } } }),
 		"background.color.r must be a number from 0 to 1"
 	)
-	expect.equal(Definition.FindProblem({ border = { texture = "" } }), "border.texture must be a texture path or file ID")
+	expect.equal(
+		Definition.FindProblem({ border = { texture = "" } }),
+		"border.texture must be a texture path, file ID or atlas:name"
+	)
+end)
+
+test("definition: only a border takes an atlas", function()
+	local Definition = LoadDefinition()
+
+	expect.equal(Definition.FindProblem({ border = { texture = "atlas:Some-Frame" } }), nil)
+	expect.equal(
+		Definition.FindProblem({ border = { texture = "atlas:" } }),
+		"border.texture must be a texture path, file ID or atlas:name"
+	)
+	expect.equal(
+		Definition.FindProblem({ background = { texture = "atlas:Some-Frame" } }),
+		"background.texture must be a texture path or file ID"
+	)
+	expect.equal(Definition.GetAtlas("atlas:Some-Frame"), "Some-Frame")
+	expect.equal(Definition.GetAtlas("Interface\\Buttons\\WHITE8X8"), nil)
+	expect.equal(Definition.GetAtlas(12345), nil)
 end)
 
 test("definition: a theme only takes background and border", function()

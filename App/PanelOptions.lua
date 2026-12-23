@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local Store, Library, Fields = ns.Store, ns.Library, ns.OptionFields
+local Store, Fields = ns.Store, ns.OptionFields
 local Field, Range, Select = Fields.Field, Fields.Range, Fields.Select
 
 local PanelOptions = {}
@@ -47,11 +47,14 @@ local function CreateSource(id)
 			local theme = Store.GetDefinition(id).theme
 			return theme and "Theme" or "Default look"
 		end,
-		SetSection = function(section, value)
-			Store.SetPanelSection(id, section, value)
+		GetLink = function(key)
+			return Store.GetPanelLink(id, key)
 		end,
-		Change = function(changes)
-			local problem = Store.ChangePanel(id, changes)
+		SetSection = function(section, value, links)
+			Store.SetPanelSection(id, section, value, links)
+		end,
+		Change = function(changes, links)
+			local problem = Store.ChangePanel(id, changes, links)
 			if problem then
 				ns:Print(problem .. ".")
 			end
@@ -187,11 +190,12 @@ end
 local function SizeFormula(source, dimension, order)
 	local field = dimension .. "Formula"
 
-	local formula = HideUnlessSource(source, dimension, "formula", Select(source, nil, field, "Formula", order, function()
-		return Library.GetChoices("formula", source.Get()[field])
-	end, function()
-		return Library.GetChoiceOrder("formula", source.Get()[field])
-	end))
+	local formula = HideUnlessSource(
+		source,
+		dimension,
+		"formula",
+		Fields.LibrarySelect(source, nil, field, "formula", "Formula", order)
+	)
 	formula.width = 1.1
 
 	return formula

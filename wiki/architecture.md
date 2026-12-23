@@ -35,6 +35,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `Engine/Engine.lua` | Creates, applies and reuses frames |
 | `Api.lua` | The global `BoboFrames` table, clients and panels |
 | `App/Store.lua` | Saved panels, themes, library and profiles |
+| `App/Links.lua` | Links from saved panels and themes to library entries |
 | `App/Library.lua` | Lists of textures, colors and formulas: built-in, registered and shared by other addons |
 | `App/ColorText.lua` | Turns colors into hex, 0 to 255 and percentage text, and back |
 | `App/ColorPicker.lua` | The color window with wheel, opacity and typed values |
@@ -85,7 +86,16 @@ Themes belong to an API client, like panels. The built-in ones are shared by all
 
 ## Library
 
-Panels and themes store the texture path or formula itself, not the name it has in the library. They keep working when an entry is deleted, and a definition can be used without the library. When an entry's path, color or formula changes, `App/Store.lua` replaces the old value in all saved panels and themes. Colors are matched by value, so a panel's own color that equals the old library color changes too.
+Panels and themes store the texture path or formula itself, not the name it has in the library. They keep working when an entry is deleted, and a definition can be used without the library.
+
+Each of the player's entries has a random id, a version 4 UUID. When the player picks an entry, the saved panel or theme also gets a `links` table that maps the setting to the id, for example `["border.color"]`, `["background.texture"]` or `widthFormula`. `App/Links.lua` keeps it up to date:
+
+- Setting a value without picking an entry removes the link of that setting.
+- When an entry changes, `App/Store.lua` writes the new value to every setting that is linked to it, in all profiles and themes. Equal values without a link stay as they are.
+- When an entry is deleted, its links are removed and the values stay.
+- A panel that follows a theme shows the theme's links. Built-in themes have none.
+
+The links are only for the editor. `App/Store.lua` removes them before it passes a definition to the API. Built-in and shared entries have no id: they are found by their value.
 
 Other addons read the library through `BoboFrames:ListLibrary`, see [API](/api.md#library). Entries keep their source: the player's own, built-in or shared through LibSharedMedia-3.0. The player's own entries are left out until `ADDON_LOADED` has opened the saved data.
 
@@ -105,11 +115,13 @@ A border texture is a strip of eight square tiles: left, right, top and bottom e
 
 The repeat count uses the same formula as Blizzard's `BackdropTemplate` and depends on the panel's size. The game can hide that size from addons, see [Forever client notes](/forever-client.md). The edge is then stretched instead of repeated.
 
+A border can also be an atlas, a named part of one of the game's textures. The value is `atlas:` and the atlas name, so the library, themes and definitions keep one value per border. It is drawn as one texture over the whole panel. The game stretches it and is expected to keep the corners intact with the slice data of the atlas, so the addon does not calculate with the panel's size. The thickness is part of the art, which is why `border.size` is not used. Only borders take an atlas. The editor offers the built-in one, and its library accepts only paths.
+
 ## Saved data
 
-`App/Store.lua` uses AceDB-3.0, the library many addons use for profiles. The game loads and saves the `BoboFramesDB` table named in the TOC file. Each profile has a `panels` table with one definition per panel name. The `global` table is shared by all profiles and holds the user's themes, the library (`background`, `border`, `color` and `formula`, each a name to value table), the theme for new panels and `minimap`, which holds the minimap button's `hide` flag and its `angle` in degrees, counted counterclockwise from the right. The default is 135, the top left.
+`App/Store.lua` uses AceDB-3.0, the library many addons use for profiles. The game loads and saves the `BoboFramesDB` table named in the TOC file. Each profile has a `panels` table with one definition per panel name. The `global` table is shared by all profiles and holds the user's themes, the library (`background`, `border`, `color` and `formula`, each a table from id to an entry with `name` and `value`), the theme for new panels and `minimap`, which holds the minimap button's `hide` flag and its `angle` in degrees, counted counterclockwise from the right. The default is 135, the top left.
 
-`global.version` says which layout the saved panels use. When it differs from the current one, loading converts every panel in every profile once: version 2 replaced `anchor.matchSize` with `widthSource` and `heightSource`, and the padding per side with `extraWidth`, `extraHeight` and offsets. Offsets that the old layout ignored are cleared, so no panel moves.
+`global.version` says which layout the saved panels use. An older one is converted once at loading, step by step. Version 2 replaced `anchor.matchSize` with `widthSource` and `heightSource`, and the padding per side with `extraWidth`, `extraHeight` and offsets. Offsets that the old layout ignored are cleared, so no panel moves. Version 3 gave library entries their ids and linked every setting that had the same value as an entry, because that is how they were matched before. An addon version from before version 3 cannot read the new library.
 
 AceDB fills in defaults when it loads the saved table. A value set to `nil` while playing gets its default back only at the next load, so code that needs the default sets it directly.
 

@@ -51,10 +51,14 @@ function Border.New(frame)
 		border.edges[index] = frame:CreateTexture(nil, "BORDER")
 	end
 
+	border.atlas = frame:CreateTexture(nil, "BORDER")
+	border.atlas:SetAllPoints()
+	border.atlas:Hide()
+
 	return border
 end
 
-function Border:ForEachTexture(action)
+function Border:ForEachTile(action)
 	for _, texture in ipairs(self.corners) do
 		action(texture)
 	end
@@ -64,10 +68,20 @@ function Border:ForEachTexture(action)
 end
 
 function Border:Apply(settings)
-	self.size = settings and settings.size
+	local atlas = settings and ns.Definition.GetAtlas(settings.texture) or nil
+	local isTiled = settings and not atlas
 
-	if not settings then
-		self:ForEachTexture(function(texture)
+	self.size = isTiled and settings.size or nil
+	self.atlas:SetShown(atlas ~= nil)
+
+	if atlas then
+		local color = settings.color
+		self.atlas:SetAtlas(atlas)
+		self.atlas:SetVertexColor(color.r, color.g, color.b, color.a)
+	end
+
+	if not isTiled then
+		self:ForEachTile(function(texture)
 			texture:Hide()
 		end)
 		return
@@ -75,7 +89,7 @@ function Border:Apply(settings)
 
 	local size, color = settings.size, settings.color
 
-	self:ForEachTexture(function(texture)
+	self:ForEachTile(function(texture)
 		texture:SetTexture(settings.texture, "REPEAT", "REPEAT")
 		texture:SetVertexColor(color.r, color.g, color.b, color.a)
 		texture:SetSize(size, size)

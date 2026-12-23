@@ -47,9 +47,9 @@ function Editor.SelectTheme(name)
 	end
 end
 
-function Editor.SelectLibrary(kind, name)
-	if name then
-		Dialog:SelectGroup(APP_NAME, "library", kind, ns.LibraryOptions.GetKey(name))
+function Editor.SelectLibrary(kind, id)
+	if id then
+		Dialog:SelectGroup(APP_NAME, "library", kind, ns.LibraryOptions.GetKey(id))
 	else
 		Dialog:SelectGroup(APP_NAME, "library", kind)
 	end

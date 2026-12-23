@@ -84,7 +84,12 @@ Choose a theme on the panel's **Look** tab. Background and border then each have
 
 **Save as theme** makes a new theme from the panel's current look, named after the panel, and switches the panel to it.
 
-Open **Themes** in the editor to create, change, rename, duplicate or delete a theme. The built-in themes are Blizzard Dialog, Blizzard Gold, Blizzard Tooltip, Flat and Marble. A lock next to a theme marks it as built-in. Their pages show all their settings, locked, and a duplicate can be changed. `/bobo demo` shows one panel for each of them, in that order.
+Open **Themes** in the editor to create, change, rename, duplicate or delete a theme. The built-in themes are Blizzard Dialog, Blizzard Gold, Blizzard Tooltip, Flat, Forever Brown Tooltip, Forever Brown UI and Marble. A lock next to a theme marks it as built-in. Their pages show all their settings, locked, and a duplicate can be changed. `/bobo demo` shows one panel for each of them, in that order.
+
+Two themes match the brown frames of the Forever client. Both have a solid black background with 50% opacity:
+
+- **Forever Brown UI** uses the border of the action bar, the micro menu and the bag bar. It has cut corners, and its thickness is fixed.
+- **Forever Brown Tooltip** is the tooltip border with a tan color, `#CCB087`. The tooltip border texture is plain grey, so it stays grey with a white color. The tan is an approximation, measured from the player frame in a screenshot.
 
 Deleting a theme returns its panels to the default look, in every profile.
 
@@ -96,12 +101,12 @@ Background and border each have these settings:
 | Fill (background only) | **Texture** or **Solid color** |
 | Texture | The texture. A background can also repeat it |
 | Inset (background only) | The gap between the panel's edge and the background |
-| Thickness (border only) | The size of the border |
+| Thickness (border only) | The size of the border. Not shown for the **Action bar** border, which has a fixed thickness |
 | Color | **Custom** or one of the saved colors |
 
 With **Custom**, the swatch next to the list opens the color window. With one of your own saved colors, the pencil button opens that color in the library. **Add to library** opens the library to add a new entry.
 
-The list shows a saved color when the color in use matches one, and **Custom** otherwise. After you choose **Custom** it stays on **Custom** for the rest of the session.
+The list shows one of your saved colors only where you picked it. It shows a built-in color, such as Black, when the color in use matches it, and **Custom** otherwise. After you choose **Custom** it stays on **Custom** for the rest of the session.
 
 ## Color window
 
@@ -129,7 +134,7 @@ Under **Minimap**, **Show minimap button** shows or hides the button at the mini
 
 ## Library
 
-The library holds your own backgrounds, borders, colors and size formulas. They appear in the lists of every panel and theme, in all profiles. Changing an entry changes everything that uses it. Deleting one only removes it from the lists.
+The library holds your own backgrounds, borders, colors and size formulas. They appear in the lists of every panel and theme, in all profiles. Changing an entry changes everything that uses it, which means every panel and theme where you picked it from a list. A panel or theme that only happens to have the same value is left alone. Deleting an entry only removes it from the lists, and whatever used it keeps its last value.
 
 To add a texture:
 
@@ -144,7 +149,7 @@ A formula can use `targetWidth`, `targetHeight`, numbers, `+ - * / ( )` and the 
 
 The lists also hold a few game textures, four ready-made formulas and the textures other installed addons share through LibSharedMedia-3.0. A shared texture stops working when the addon it belongs to is removed.
 
-Every entry has its own page in the navigation, under its kind. Colors from the library and a few built-in ones can be picked in every color section. Picking one copies it, and changing it in the library changes everything that uses it.
+Every entry has its own page in the navigation, under its kind. Colors from the library and a few built-in ones can be picked in every color section. Picking one of your own keeps the link to it, so changing it in the library changes everything that uses it. Choosing **Custom** or picking another color ends the link.
 
 **Repeat the texture** repeats a background at its own size instead of stretching it.
 

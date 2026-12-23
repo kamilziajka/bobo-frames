@@ -24,6 +24,7 @@ Engine\Border.lua
 Engine\Themes.lua
 Engine\Engine.lua
 Api.lua
+App\Links.lua
 App\Store.lua
 App\Library.lua
 App\ColorText.lua
