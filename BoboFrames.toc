@@ -30,6 +30,7 @@ App\Library.lua
 App\ColorText.lua
 App\ColorPicker.lua
 App\ColorSwatch.lua
+App\HelpBox.lua
 App\OptionFields.lua
 App\PanelOptions.lua
 App\ThemeOptions.lua

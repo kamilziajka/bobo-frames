@@ -40,6 +40,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `App/ColorText.lua` | Turns colors into hex, 0 to 255 and percentage text, and back |
 | `App/ColorPicker.lua` | The color window with wheel, opacity and typed values |
 | `App/ColorSwatch.lua` | The swatch that opens the color window, as an AceGUI widget |
+| `App/HelpBox.lua` | The blue box with an info icon that shows help, as an AceGUI widget |
 | `App/OptionFields.lua` | Building blocks for settings, such as the background and border groups |
 | `App/PanelOptions.lua` | Settings of a panel |
 | `App/ThemeOptions.lua` | Settings of a theme |
@@ -66,7 +67,7 @@ WoW passes every file the addon's folder name and a private table shared by all 
 
 The globals are `BoboFrames`, the saved data `BoboFramesDB`, the two `SLASH_BOBOFRAMES` variables, the `SlashCmdList.BOBOFRAMES` entry and the named frames. Panels are `BoboFramesPanel1`, `BoboFramesPanel2` and so on, and the app's windows are `BoboFramesLogWindow` with its scroll frame `BoboFramesLogWindowScroll`, `BoboFramesPicker` and `BoboFramesColorPicker`. The minimap button is `BoboFramesMinimapButton`. The frame names are what `/fstack` shows. The log window and the picker need a name to close on Esc through `UISpecialFrames`.
 
-The addon also uses these names outside `_G`: the AceGUI widget types `BoboFramesColorSwatch` and `BoboFramesAboutHeader`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
+The addon also uses these names outside `_G`: the AceGUI widget types `BoboFramesColorSwatch`, `BoboFramesHelpBox` and `BoboFramesAboutHeader`, the AceConfig name `BoboFrames` and the API client names `BoboFrames` for the editor and `BoboFramesDemo` for the demo panels.
 
 ## Engine
 
