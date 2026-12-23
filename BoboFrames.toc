@@ -35,6 +35,8 @@ App\PanelOptions.lua
 App\ThemeOptions.lua
 App\LibraryOptions.lua
 App\GeneralOptions.lua
+App\AboutHeader.lua
+App\AboutOptions.lua
 App\Options.lua
 App\Movers.lua
 App\Picker.lua

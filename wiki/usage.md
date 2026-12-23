@@ -2,7 +2,7 @@
 type: "Guide"
 title: "Usage"
 description: "Installing the addon, creating panels, using themes, the library and profiles in the editor, and reading the log."
-generated: { by: "globu/1.4.0", at: 2026-12-21T11:43:07Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:30:53Z }
 ---
 
 # Usage
@@ -126,9 +126,11 @@ The game's own color codes for text, such as `|cAARRGGBB`, put the opacity first
 
 ## General settings
 
-**General** in the editor holds settings for all profiles. **Theme for new panels** is the theme a new panel starts with, Blizzard Tooltip unless you change it. **None** starts new panels with the default look. Panels you already have keep theirs. Deleting the chosen theme sets it back to Blizzard Tooltip.
+**General** in the editor holds settings for all profiles, in two sections.
 
-**Show minimap button** shows or hides the button at the minimap.
+Under **New panels**, **Theme for new panels** is the theme a new panel starts with, Blizzard Tooltip unless you change it. **None** starts new panels with the default look. Panels you already have keep theirs. Deleting the chosen theme sets it back to Blizzard Tooltip.
+
+Under **Minimap**, **Show minimap button** shows or hides the button at the minimap.
 
 ## Library
 
@@ -172,4 +174,6 @@ Any other word after `/bobo` prints this list.
 
 ## Reporting a problem
 
-Type `/bobo log`, press **Select all** and then Ctrl+C to copy the log. It starts with the addon version, the game version and whether you are in combat. **Clear** empties it. It includes Lua errors from Bobo Frames. It keeps the last 500 messages and is cleared by `/reload` and logout.
+**About**, at the bottom of the editor's navigation, shows the addon version, the email address for help and the author's blog. The game cannot open links, so click a field and press Ctrl+C to copy it.
+
+For a problem, include the log. Type `/bobo log`, press **Select all** and then Ctrl+C to copy the log. It starts with the addon version, the game version and whether you are in combat. **Clear** empties it. It includes Lua errors from Bobo Frames. It keeps the last 500 messages and is cleared by `/reload` and logout.
