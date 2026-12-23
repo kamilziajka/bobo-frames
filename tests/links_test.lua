@@ -190,3 +190,66 @@ test("links: saved data of version 2 is converted without other changes", functi
 	expect.same(Store.GetDefinition("one"), panel)
 	expect.equal(wow.db.global.version, 3)
 end)
+
+test("links: saved data of version 3 marked as version 2 keeps its library and links", function()
+	local id = "599d1d4a-4a35-46ea-8552-c9823908f1f9"
+	local linked = { border = { color = TAN }, links = { ["border.color"] = id } }
+	local Store, Library = Load({
+		global = {
+			version = 2,
+			library = { background = {}, border = {}, formula = {}, color = { [id] = { name = "Tan", value = TAN } } },
+		},
+		profiles = { Default = { panels = { linked = linked, equal = { border = { color = TAN } } } } },
+	})
+
+	expect.same(Library.List("color"), { id })
+	expect.equal(Library.GetName("color", id), "Tan")
+	expect.same(Library.Get("color", id), TAN)
+	expect.equal(Store.GetPanelLink("linked", "border.color"), id)
+	expect.equal(Store.GetPanelLink("equal", "border.color"), nil)
+	expect.equal(wow.db.global.version, 3)
+end)
+
+test("links: a library that was converted more than once is repaired", function()
+	local id = "a4789f3b-0d61-4107-b1cd-56811d02e6f6"
+	local once = { name = "first id", value = { name = "Tan", value = TAN } }
+	local Store, Library = Load({
+		global = {
+			version = 3,
+			library = {
+				background = {},
+				border = { twice = { name = "second id", value = { name = "x", value = { name = "Wood", value = WOOD } } } },
+				formula = {},
+				color = { [id] = once },
+			},
+			themes = { Mine = { border = { color = TAN, texture = WOOD } } },
+		},
+	})
+
+	expect.equal(Library.GetName("color", id), "Tan")
+	expect.same(Library.Get("color", id), TAN)
+	expect.contains(Library.GetColorChoices()["own:" .. id], "Tan")
+	expect.equal(Library.GetName("border", "twice"), "Wood")
+	expect.equal(Library.Get("border", "twice"), WOOD)
+	expect.equal(Store.GetThemeLink("Mine", "border.color"), id)
+	expect.equal(Store.GetThemeLink("Mine", "border.texture"), "twice")
+end)
+
+test("links: an entry an older version added next to newer ones gets an id", function()
+	local id = "a4789f3b-0d61-4107-b1cd-56811d02e6f6"
+	local _, Library = Load({
+		global = {
+			version = 2,
+			library = {
+				background = {},
+				border = {},
+				formula = {},
+				color = { [id] = { name = "Tan", value = TAN }, Red = RED },
+			},
+		},
+	})
+
+	expect.equal(#Library.List("color"), 2)
+	expect.equal(Library.GetName("color", id), "Tan")
+	expect.same(Library.Get("color", FindId(Library, "color", "Red")), RED)
+end)

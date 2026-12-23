@@ -192,23 +192,44 @@ local function IsSameValue(kind, first, second)
 	return first == second
 end
 
-local function ConvertLibrary()
-	local order = {}
-	for kind, values in pairs(db.global.library) do
-		local entries = {}
-		order[kind] = {}
-		for _, name in ipairs(SortedKeys(values)) do
-			local id = NewId(entries)
-			entries[id] = { name = name, value = values[name] }
-			table.insert(order[kind], id)
+local function IsLibraryEntry(value)
+	return type(value) == "table" and value.name ~= nil and value.value ~= nil
+end
+
+local function IsLibraryCurrent()
+	for _, values in pairs(db.global.library) do
+		for _, entry in pairs(values) do
+			if not IsLibraryEntry(entry) or IsLibraryEntry(entry.value) then
+				return false
+			end
 		end
-		db.global.library[kind] = entries
 	end
 
+	return true
+end
+
+local function ConvertLibraryKind(values)
+	local entries = {}
+	for _, key in ipairs(SortedKeys(values)) do
+		local entry = values[key]
+		if IsLibraryEntry(entry) then
+			while IsLibraryEntry(entry.value) do
+				entry = entry.value
+			end
+			entries[key] = entry
+		else
+			entries[NewId(entries)] = { name = key, value = entry }
+		end
+	end
+
+	return entries
+end
+
+local function LinkEqualValues()
 	VisitSavedRecords(function(record)
 		Links.Match(record, function(kind, value)
-			for _, id in ipairs(order[kind]) do
-				if IsSameValue(kind, db.global.library[kind][id].value, value) then
+			for _, id in ipairs(ns.Library.List(kind)) do
+				if IsSameValue(kind, ns.Library.Get(kind, id), value) then
 					return id
 				end
 			end
@@ -216,19 +237,58 @@ local function ConvertLibrary()
 	end)
 end
 
+local function ConvertLibrary()
+	for kind, values in pairs(db.global.library) do
+		db.global.library[kind] = ConvertLibraryKind(values)
+	end
+	LinkEqualValues()
+end
+
+local function HasSavedPanels()
+	local found = false
+	VisitSavedPanels(function()
+		found = true
+	end)
+
+	return found
+end
+
+local function BackUp(version)
+	db.global.backup = CopyTable({
+		version = version,
+		profiles = db.profiles,
+		themes = db.global.themes,
+		library = db.global.library,
+	})
+end
+
 local function ConvertSavedData()
 	local version = db.global.version or 1
-	if version < 2 then
+	local hasOldPanels = version < 2 and HasSavedPanels()
+	local hasOldLibrary = not IsLibraryCurrent()
+	if hasOldPanels or hasOldLibrary then
+		BackUp(version)
+	end
+	if hasOldPanels then
 		VisitSavedPanels(ConvertMatchSize)
 		VisitSavedPanels(ConvertPadding)
 	end
-	if version < 3 then
+	if hasOldLibrary then
 		ConvertLibrary()
 	end
 	db.global.version = SAVED_VERSION
 end
 
+local function IsSavedDataNewer()
+	local global = BoboFramesDB and BoboFramesDB.global
+	return ((global and global.version) or 1) > SAVED_VERSION
+end
+
 function Store.Open()
+	if IsSavedDataNewer() then
+		return
+	end
+
 	db = LibStub("AceDB-3.0"):New("BoboFramesDB", DEFAULTS, true)
 	ConvertSavedData()
 	db.RegisterCallback(Store, "OnProfileChanged", "Rebuild")
@@ -243,6 +303,13 @@ end
 
 function Store.IsOpen()
 	return db ~= nil
+end
+
+function Store.PrintNotOpen()
+	ns:Print(
+		"your saved data is from a newer version of Bobo Frames. It was not loaded or changed. "
+			.. "Update the addon to use it."
+	)
 end
 
 function Store:Rebuild()

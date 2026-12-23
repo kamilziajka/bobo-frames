@@ -2,7 +2,7 @@
 type: "Guide"
 title: "Usage"
 description: "Installing the addon, creating panels, using themes, the library and profiles in the editor, and reading the log."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:40:51Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:55:51Z }
 ---
 
 # Usage
@@ -164,6 +164,8 @@ A profile holds a set of panels. All characters share the profile `Default` unti
 Open **Profiles** in the editor to create, choose, copy, reset or delete a profile. Copying and resetting replace the panels in the current profile, so the editor asks first.
 
 The game writes saved settings to disk at logout and `/reload`.
+
+If you go back to an older version of Bobo Frames, it may say that your saved data is from a newer version. It then shows no panels and does not open the editor, and your data stays as it is. Update the addon to use it again.
 
 ## Commands
 

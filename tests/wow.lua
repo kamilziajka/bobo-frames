@@ -248,6 +248,7 @@ function wow.install()
 	_G.GetCursorPosition = nil
 	_G.GetMinimapShape = nil
 	_G.CopyTable = nil
+	_G.BoboFramesDB = nil
 	_G.strtrim = nil
 	_G.unpack = unpack or table.unpack
 	_G.UIParent = wow.newFrame("UIParent")
@@ -386,6 +387,8 @@ function wow.loadLibrary(sharedMedia, saved)
 	end
 
 	_G.CopyTable = DeepCopy
+	_G.BoboFramesDB = saved
+	wow.db = nil
 
 	function _G.strtrim(text)
 		return (text:gsub("^%s+", ""):gsub("%s+$", ""))

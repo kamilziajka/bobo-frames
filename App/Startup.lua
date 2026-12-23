@@ -7,9 +7,15 @@ eventFrame:SetScript("OnEvent", function(self, event, loadedAddon)
 		if loadedAddon == addonName then
 			self:UnregisterEvent("ADDON_LOADED")
 			ns.Store.Open()
-			ns.Editor.Register()
+			if ns.Store.IsOpen() then
+				ns.Editor.Register()
+			end
 		end
 	elseif event == "PLAYER_LOGIN" then
+		if not ns.Store.IsOpen() then
+			ns.Store.PrintNotOpen()
+			return
+		end
 		ns:Print("version " .. ns.version .. " loaded. Type /bobo to open the editor.")
 		ns.Store:Rebuild()
 		ns.MinimapButton.Create()
