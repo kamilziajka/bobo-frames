@@ -13,6 +13,7 @@ function Options.Build()
 			themes = ns.ThemeOptions.Build(),
 			library = ns.LibraryOptions.Build(),
 			profiles = ns.Store.GetProfileOptions(),
+			about = ns.AboutOptions.Build(),
 		},
 	}
 end

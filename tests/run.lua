@@ -13,6 +13,7 @@ harness.testFiles = {
 	"tests/api_test.lua",
 	"tests/log_test.lua",
 	"tests/minimap_button_test.lua",
+	"tests/about_options_test.lua",
 	"tests/repo_test.lua",
 }
 

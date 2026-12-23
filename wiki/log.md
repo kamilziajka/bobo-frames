@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Documented the About page and the two sections of the general settings.
 * **Update**: Documented the `/link` skill that switches the game between a worktree and the main checkout.
 * **Update**: Documented the minimap button, its setting, its saved data and the client's menu function.
 

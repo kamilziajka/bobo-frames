@@ -377,6 +377,14 @@ function wow.loadLibrary(sharedMedia)
 	return ns
 end
 
+function wow.loadAboutOptions()
+	local ns = wow.loadApi()
+	ns.AboutHeader = { TYPE = "AboutHeader" }
+	wow.loadFile("App/AboutOptions.lua", wow.ADDON, ns)
+
+	return ns
+end
+
 function wow.loadMinimapButton(settings, shape)
 	local ns = wow.loadLibrary()
 	local minimap = { toggles = 0, refreshes = 0, cursorX = 0, cursorY = 0, menu = {} }

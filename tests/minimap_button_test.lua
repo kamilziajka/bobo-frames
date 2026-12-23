@@ -48,7 +48,7 @@ end)
 test("minimap button: the right click menu hides it and General brings it back", function()
 	local ns, minimap = wow.loadMinimapButton()
 	local button = minimap.button
-	local option = ns.GeneralOptions.Build().args.minimapButton
+	local option = ns.GeneralOptions.Build().args.minimap.args.button
 
 	button.scripts.OnClick(button, "RightButton")
 	expect.equal(minimap.toggles, 0)
