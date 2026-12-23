@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Documented the lock that removes a panel's overlay in the editor and its saved field.
 * **Update**: Documented why `/link` can be missing in the Claude desktop app and how to get it back.
 * **Update**: Documented the help box below the form on the library pages, its widget and its info icon.
 * **Update**: Documented the About page and the two sections of the general settings.

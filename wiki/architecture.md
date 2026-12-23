@@ -2,7 +2,7 @@
 type: "Reference"
 title: "Architecture"
 description: "The addon's layers, files, load order, engine, saved data, editor and events."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:39:44Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:40:51Z }
 ---
 
 # Architecture
@@ -144,7 +144,7 @@ The About page has the order `-1`, which AceConfigDialog sorts after every posit
 
 The profile screen comes from AceDBOptions-3.0. Bobo Frames adds a confirmation to copying and resetting.
 
-The overlays are separate frames on top of the panels, so panels themselves never catch the mouse. Dragging changes the saved offsets, size or extra size instead of using the game's `StartMoving`, which would replace the panel's anchor. Resizing keeps the top left corner in place, whichever point the panel is anchored by.
+The overlays are separate frames on top of the panels, so panels themselves never catch the mouse. A locked panel gets no overlay. The lock is a `locked` field in the saved panel. It is only for the editor, so `App/Store.lua` removes it before it passes a definition to the API and keeps it when the panel changes. Dragging changes the saved offsets, size or extra size instead of using the game's `StartMoving`, which would replace the panel's anchor. Resizing keeps the top left corner in place, whichever point the panel is anchored by.
 
 ## Minimap button
 

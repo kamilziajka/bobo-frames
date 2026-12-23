@@ -2,7 +2,7 @@
 type: "Guide"
 title: "Usage"
 description: "Installing the addon, creating panels, using themes, the library and profiles in the editor, and reading the log."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:39:44Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:40:51Z }
 ---
 
 # Usage
@@ -37,7 +37,9 @@ While the editor is open, every panel has a blue overlay with its name:
 
 A panel that waits for its frame has no overlay.
 
-The settings have two tabs. **Placement** covers the attached frame, size, position and stacking. **Look** covers the theme, background and border. Above the tabs the panel can be hidden, renamed, duplicated or deleted. A name can be up to 40 characters long and has to be unique. A problem with a name is shown at the bottom of the window.
+Turn on **Lock panel** in a panel's settings to remove its overlay. The panel then shows its real colors and border while the editor is open, and it cannot be dragged or clicked. Its settings still work. The lock is saved for each panel, and a duplicate of a locked panel starts unlocked.
+
+The settings have two tabs. **Placement** covers the attached frame, size, position and stacking. **Look** covers the theme, background and border. Above the tabs the panel can be hidden, locked, renamed, duplicated or deleted. A name can be up to 40 characters long and has to be unique. A problem with a name is shown at the bottom of the window.
 
 ## Attaching a panel to a frame
 

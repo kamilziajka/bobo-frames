@@ -58,8 +58,15 @@ local function GetScreenPlacement(frame)
 		math.max(1, Round(height * scale))
 end
 
+local function StripPanel(record)
+	local definition = Links.Strip(record)
+	definition.locked = nil
+
+	return definition
+end
+
 local function ShowPanel(id)
-	local created, message = pcall(client.CreatePanel, client, id, Links.Strip(db.profile.panels[id]))
+	local created, message = pcall(client.CreatePanel, client, id, StripPanel(db.profile.panels[id]))
 	if not created then
 		ns:Print("could not show a saved panel. " .. CleanMessage(message))
 	end
@@ -258,7 +265,16 @@ function Store.GetPanel(id)
 end
 
 function Store.GetDefinition(id)
-	return Links.Strip(db.profile.panels[id])
+	return StripPanel(db.profile.panels[id])
+end
+
+function Store.IsPanelLocked(id)
+	return db.profile.panels[id].locked == true
+end
+
+function Store.SetPanelLocked(id, locked)
+	db.profile.panels[id].locked = locked or nil
+	NotifyPanelsChanged()
 end
 
 function Store.GetPanelLink(id, key)
@@ -305,9 +321,11 @@ end
 function Store.DuplicatePanel(id)
 	local newId = FindFreeName(id, IsPanel)
 	local anchor = Store.GetFullDefinition(id).anchor
-	Store.AddPanel(newId, BoboFrames:MergeDefinitions(db.profile.panels[id], {
+	local definition = BoboFrames:MergeDefinitions(db.profile.panels[id], {
 		anchor = { x = anchor.x + DUPLICATE_OFFSET, y = anchor.y - DUPLICATE_OFFSET },
-	}))
+	})
+	definition.locked = nil
+	Store.AddPanel(newId, definition)
 
 	return newId
 end
@@ -327,9 +345,11 @@ function Store.ChangePanel(id, changes, links)
 		return CleanMessage(result)
 	end
 
-	local previous = db.profile.panels[id].links
-	db.profile.panels[id] = panel:GetDefinition()
-	Links.Update(db.profile.panels[id], previous, changes, links)
+	local previous = db.profile.panels[id]
+	local record = panel:GetDefinition()
+	record.locked = previous.locked
+	Links.Update(record, previous.links, changes, links)
+	db.profile.panels[id] = record
 
 	if panel:IsWaiting() ~= wasWaiting then
 		NotifyPanelsChanged()

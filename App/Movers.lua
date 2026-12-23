@@ -146,7 +146,7 @@ function Movers.Refresh()
 	if active then
 		for _, id in ipairs(Store.ListPanels()) do
 			local panel = Store.GetPanel(id)
-			if panel and not panel:IsWaiting() then
+			if panel and not panel:IsWaiting() and not Store.IsPanelLocked(id) then
 				used = used + 1
 				movers[used] = movers[used] or CreateMover()
 
