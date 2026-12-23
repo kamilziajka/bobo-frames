@@ -66,6 +66,10 @@ end
 local openedBefore = false
 
 function Editor.Open()
+	if not ns.Store.IsOpen() then
+		ns.Store.PrintNotOpen()
+		return
+	end
 	if InCombatLockdown() then
 		ns:Print("the editor cannot be opened during combat.")
 		return

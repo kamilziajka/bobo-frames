@@ -15,6 +15,7 @@ globals = {
 }
 
 read_globals = {
+	"BoboFramesDB",
 	"C_AddOns",
 	"C_Timer",
 	"ChatFontNormal",

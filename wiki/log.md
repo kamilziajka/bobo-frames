@@ -2,6 +2,8 @@
 
 ## 2026-12-23
 
+* **Update**: Documented that saved data of a newer version is refused and that a backup is kept before a conversion.
+* **Update**: Documented how the library is converted by the shape of its entries, and how one that was converted twice is repaired.
 * **Update**: Documented the lock that removes a panel's overlay in the editor and its saved field.
 * **Update**: Documented why `/link` can be missing in the Claude desktop app and how to get it back.
 * **Update**: Documented the help box below the form on the library pages, its widget and its info icon.

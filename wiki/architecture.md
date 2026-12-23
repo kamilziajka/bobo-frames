@@ -2,7 +2,7 @@
 type: "Reference"
 title: "Architecture"
 description: "The addon's layers, files, load order, engine, saved data, editor and events."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:40:51Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:55:51Z }
 ---
 
 # Architecture
@@ -124,6 +124,15 @@ A border can also be an atlas, a named part of one of the game's textures. The v
 
 `global.version` says which layout the saved panels use. An older one is converted once at loading, step by step. Version 2 replaced `anchor.matchSize` with `widthSource` and `heightSource`, and the padding per side with `extraWidth`, `extraHeight` and offsets. Offsets that the old layout ignored are cleared, so no panel moves. Version 3 gave library entries their ids and linked every setting that had the same value as an entry, because that is how they were matched before. An addon version from before version 3 cannot read the new library.
 
+The library step does not go by `global.version`. An addon version from before version 3 writes its own lower number back, for example when `/link` switches the game to an older branch, while the library already has ids. So `ConvertLibrary` in `App/Store.lua` looks at each entry at every load: a table with `name` and `value` is kept, anything else gets an id. An entry inside another entry, left by a version that converted twice, is unwrapped and keeps the outer id. Settings are linked by equal value only when an entry was converted or unwrapped.
+
+Two safeguards protect the saved data:
+
+- **Newer data is refused.** When `global.version` is higher than `SAVED_VERSION`, `Store.Open` returns before it creates the AceDB database, so the game writes the table back unchanged at logout. `Store.IsOpen` is then false. `App/Startup.lua` creates no panels, editor settings or minimap button, and a chat message says why. `/bobo` prints it again. The public API still works for other addons. This only protects against addon versions that have the check.
+- **A backup is made before a conversion.** `global.backup` holds the `version`, `profiles`, `themes` and `library` from just before the last conversion that had something to convert. There is one copy, and a load that converts nothing leaves it alone. The addon never reads it. To restore it, close the game and copy its parts back in the saved data file by hand.
+
+A new saved data version needs a higher `SAVED_VERSION` and a step in `ConvertSavedData` that also triggers the backup. Running a step twice must do no harm, and each step needs a test with data of the previous version.
+
 AceDB fills in defaults when it loads the saved table. A value set to `nil` while playing gets its default back only at the next load, so code that needs the default sets it directly.
 
 When the profile changes, is copied or is reset, all saved panels are released and created again. A saved panel that cannot be shown stays in the profile and the reason is printed.
@@ -156,7 +165,7 @@ The menu comes from the game's `MenuUtil.CreateContextMenu`. The menu and the se
 
 Only frames can listen for game events, so `App/Startup.lua` creates one that has no size and draws nothing.
 
-- `ADDON_LOADED` fires for every addon. The handler ignores the others and stops listening after its own. An addon's saved settings are ready to read from this point on, so the handler opens the saved data and registers the editor's settings.
+- `ADDON_LOADED` fires for every addon. The handler ignores the others and stops listening after its own. An addon's saved settings are ready to read from this point on, so the handler opens the saved data and registers the editor's settings, unless the data is from a newer version.
 - `PLAYER_LOGIN` fires once per login or `/reload`, when character data is available and the addons that load at startup have finished. The handler creates the saved panels, because frames from other addons are more likely to exist by now, creates the minimap button and prints the version in chat.
 - `PLAYER_REGEN_DISABLED` fires when combat starts, just before the game restricts addons. The handler closes the editor and the frame picker.
 
