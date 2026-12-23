@@ -2,6 +2,7 @@
 
 ## 2026-12-23
 
+* **Update**: Documented the lock that removes a panel's overlay in the editor and its saved field.
 * **Update**: Documented the About page and the two sections of the general settings.
 * **Update**: Documented the ids of library entries, the links from panels and themes to them and saved data version 3.
 * **Update**: Documented the `/link` skill that switches the game between a worktree and the main checkout.

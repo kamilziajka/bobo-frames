@@ -150,6 +150,14 @@ function Frame:RegisterForDrag() end
 
 function Frame:SetHighlightTexture() end
 
+function Frame:SetNormalTexture() end
+
+function Frame:EnableMouse() end
+
+function Frame:CreateFontString()
+	return setmetatable({}, TextureMeta)
+end
+
 function Frame:GetEffectiveScale()
 	return 1
 end
@@ -386,6 +394,16 @@ function wow.loadLibrary(sharedMedia, saved)
 	wow.loadFile("App/Links.lua", wow.ADDON, ns)
 	wow.loadFile("App/Store.lua", wow.ADDON, ns)
 	wow.loadFile("App/Library.lua", wow.ADDON, ns)
+
+	return ns
+end
+
+function wow.loadMovers(saved)
+	local ns = wow.loadLibrary(nil, saved)
+	wow.loadFile("App/Movers.lua", wow.ADDON, ns)
+	ns.Store.Open()
+	ns.Store.OnPanelsChanged = ns.Movers.Refresh
+	ns.Store:Rebuild()
 
 	return ns
 end

@@ -369,10 +369,22 @@ local function BuildPanel(id, order)
 				end,
 			},
 			shown = Field(source, nil, "shown", { type = "toggle", name = "Show panel", order = 3 }),
+			locked = {
+				type = "toggle",
+				name = "Lock panel",
+				desc = "Remove the blue overlay, so the panel shows its real colors and cannot be dragged.",
+				order = 4,
+				get = function()
+					return Store.IsPanelLocked(id)
+				end,
+				set = function(_, locked)
+					Store.SetPanelLocked(id, locked)
+				end,
+			},
 			duplicate = {
 				type = "execute",
 				name = "Duplicate",
-				order = 4,
+				order = 5,
 				func = function()
 					ns.Editor.SelectPanel(Store.DuplicatePanel(id))
 				end,
@@ -380,7 +392,7 @@ local function BuildPanel(id, order)
 			delete = {
 				type = "execute",
 				name = "Delete",
-				order = 5,
+				order = 6,
 				confirm = true,
 				confirmText = ('Delete the panel "%s"?'):format(id),
 				func = function()
@@ -399,7 +411,7 @@ function PanelOptions.Build()
 		intro = {
 			type = "description",
 			name = "Drag a panel on the screen to move it, or drag its bottom right corner to resize it. "
-				.. "Click one to open its settings.\n",
+				.. "Click one to open its settings. Lock a panel to see it without the blue overlay.\n",
 			order = 1,
 		},
 		new = {
