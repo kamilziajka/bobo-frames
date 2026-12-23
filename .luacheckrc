@@ -54,6 +54,7 @@ files["tests/"] = {
 		"SlashCmdList",
 		"UIParent",
 		"geterrorhandler",
+		"strtrim",
 		table = {
 			fields = {
 				"unpack",

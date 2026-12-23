@@ -2,7 +2,7 @@
 type: "Guide"
 title: "Usage"
 description: "Installing the addon, creating panels, using themes, the library and profiles in the editor, and reading the log."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:30:53Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:39:44Z }
 ---
 
 # Usage
@@ -135,6 +135,8 @@ Under **Minimap**, **Show minimap button** shows or hides the button at the mini
 ## Library
 
 The library holds your own backgrounds, borders, colors and size formulas. They appear in the lists of every panel and theme, in all profiles. Changing an entry changes everything that uses it, which means every panel and theme where you picked it from a list. A panel or theme that only happens to have the same value is left alone. Deleting an entry only removes it from the lists, and whatever used it keeps its last value.
+
+Each kind has a page with a form to add an entry at the top. A blue **Help** box below it explains what to enter.
 
 To add a texture:
 

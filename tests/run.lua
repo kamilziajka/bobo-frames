@@ -12,6 +12,7 @@ harness.testFiles = {
 	"tests/color_text_test.lua",
 	"tests/api_test.lua",
 	"tests/links_test.lua",
+	"tests/library_options_test.lua",
 	"tests/log_test.lua",
 	"tests/minimap_button_test.lua",
 	"tests/about_options_test.lua",

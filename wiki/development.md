@@ -2,7 +2,7 @@
 type: "Guide"
 title: "Development"
 description: "How to run the addon from a clone, run the tests, build the zip, cut a release, reload changes and inspect frames in game."
-generated: { by: "globu/1.4.0", at: 2026-12-23T22:30:53Z }
+generated: { by: "globu/1.4.0", at: 2026-12-23T22:39:44Z }
 ---
 
 # Development
@@ -28,6 +28,12 @@ The game loads the folder the link points to. In Claude Code, two commands move 
 
 Run `/link reset` before removing a linked worktree, or the game does not find the addon. The skill is in `.claude/skills/link` and runs `link.ps1`, which also works by hand from a worktree: `.claude/skills/link/link.ps1`, with `-Reset` for the main checkout and `-AddOns` for a game in another place. It only replaces a link and stops when `BoboFrames` is a real folder.
 
+The Claude desktop app reads project skills from the main checkout, also for a session in a worktree. If `/link` is missing there, the main checkout is older than the skill. Merging on GitHub does not update it, so pull in the main checkout and start a new session:
+
+```powershell
+git -C "C:\path\to\bobo-frames" pull --ff-only
+```
+
 ## Run the example addon
 
 `examples/BoboFramesExample` is a separate addon that uses the public API. Link that folder into the AddOns folder the same way, under the name `BoboFramesExample`. It shows a panel with a gold border near the top of the screen and `/boboexample` changes its width.
@@ -49,6 +55,7 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 | `tests/color_text_test.lua` | Hex, 0 to 255 and percentage text of colors |
 | `tests/api_test.lua` | The public API: clients, panels, themes, targets, combat and the example addon |
 | `tests/links_test.lua` | Links to library entries and the conversion of older saved data |
+| `tests/library_options_test.lua` | The order of the form and the help on the library pages |
 | `tests/log_test.lua` | The log and the error handler |
 | `tests/minimap_button_test.lua` | The minimap button's clicks, menu, dragging and position, and the setting that brings it back |
 | `tests/about_options_test.lua` | The About page: its place in the navigation and its read-only contact fields |
@@ -56,7 +63,7 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 
 `tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Links.lua`, `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.loadMinimapButton()` adds `App/GeneralOptions.lua` and `App/MinimapButton.lua`, with stand-ins for the minimap, the editor and the menu. `wow.loadAboutOptions()` adds `App/AboutOptions.lua` to the API files. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
 
-The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua` and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
+The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua`, `App/LibraryOptions.lua` and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
 
 To add a test file, list it in `tests/run.lua`.
 
