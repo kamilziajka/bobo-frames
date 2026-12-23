@@ -47,11 +47,12 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 | `tests/definition_test.lua` | Input checks, merging and defaults of definitions |
 | `tests/color_text_test.lua` | Hex, 0 to 255 and percentage text of colors |
 | `tests/api_test.lua` | The public API: clients, panels, themes, targets, combat and the example addon |
+| `tests/links_test.lua` | Links to library entries and the conversion of older saved data |
 | `tests/log_test.lua` | The log and the error handler |
 | `tests/minimap_button_test.lua` | The minimap button's clicks, menu, dragging and position, and the setting that brings it back |
 | `tests/repo_test.lua` | The TOC file, that every source file compiles and that none has comments |
 
-`tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.loadMinimapButton()` adds `App/GeneralOptions.lua` and `App/MinimapButton.lua`, with stand-ins for the minimap, the editor and the menu. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
+`tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Links.lua`, `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.loadMinimapButton()` adds `App/GeneralOptions.lua` and `App/MinimapButton.lua`, with stand-ins for the minimap, the editor and the menu. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
 
 The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua` and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
 

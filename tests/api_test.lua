@@ -420,6 +420,40 @@ test("api: built-in themes work everywhere and cannot be replaced", function()
 	end
 end)
 
+test("api: a border switches between tiles, an atlas and none", function()
+	local client = NewClient()
+	local panel = client:CreatePanel("one", { theme = "Forever Brown UI" })
+	local textures = panel:GetFrame().textures
+	local atlas = textures[#textures]
+
+	local function CountTiles()
+		local count = 0
+		for index = 2, #textures - 1 do
+			count = count + (textures[index]:IsShown() and 1 or 0)
+		end
+		return count
+	end
+
+	expect.equal(atlas.atlas, "UI-HUD-ActionBar-Frame")
+	expect.same(atlas.color, { r = 1, g = 1, b = 1, a = 1 })
+	expect.equal(atlas:IsShown(), true)
+	expect.equal(CountTiles(), 0)
+	wow.resize(panel:GetFrame(), 300, 200)
+
+	panel:Update({ border = { texture = "Interface\\Tooltips\\UI-Tooltip-Border" } })
+	expect.equal(atlas:IsShown(), false)
+	expect.equal(CountTiles(), 8)
+
+	panel:Update({ border = { texture = "atlas:Other" } })
+	expect.equal(atlas.atlas, "Other")
+	expect.equal(atlas:IsShown(), true)
+	expect.equal(CountTiles(), 0)
+
+	panel:Update({ border = false })
+	expect.equal(atlas:IsShown(), false)
+	expect.equal(CountTiles(), 0)
+end)
+
 test("api: a missing theme gives the default look and a log message", function()
 	local client, ns = NewClient()
 
@@ -579,7 +613,7 @@ end)
 test("api: the library is a copy", function()
 	local ns = wow.loadLibrary()
 	ns.Store.Open()
-	ns.Library.Add("color", "Sky", { r = 0.2, g = 0.4, b = 1, a = 1 })
+	local id = ns.Library.Add("color", "Sky", { r = 0.2, g = 0.4, b = 1, a = 1 })
 
 	local colors = BoboFrames:ListLibrary("color")
 	local sky = FindEntry(colors, "Sky", "own")
@@ -587,7 +621,7 @@ test("api: the library is a copy", function()
 	FindEntry(colors, "Gold", "built-in").value.g = 0
 	colors[1] = nil
 
-	expect.same(ns.Library.Get("color", "Sky"), { r = 0.2, g = 0.4, b = 1, a = 1 })
+	expect.same(ns.Library.Get("color", id), { r = 0.2, g = 0.4, b = 1, a = 1 })
 	expect.equal(FindEntry(BoboFrames:ListLibrary("color"), "Sky", "own").value.r, 0.2)
 	expect.equal(FindEntry(BoboFrames:ListLibrary("color"), "Gold", "built-in").value.g, 0.82)
 end)

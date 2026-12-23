@@ -119,7 +119,7 @@ end
 | Field | Value |
 |---|---|
 | `name` | The entry's name |
-| `value` | A texture path or file ID, a color with `r`, `g`, `b` and `a`, or a formula. It fits the matching field of a definition |
+| `value` | A texture path or file ID, for a border also an `"atlas:"` value, a color with `r`, `g`, `b` and `a`, or a formula. It fits the matching field of a definition |
 | `source` | `"own"` for an entry the player added, `"built-in"` for one that comes with Bobo Frames, `"shared"` for a texture another addon shares through LibSharedMedia-3.0 |
 
 Two entries can have the same name when they come from different sources. They are then sorted own, built-in, shared. Shared entries only exist for backgrounds and borders.
@@ -180,9 +180,9 @@ If the target does not exist yet, the panel stays hidden and waits for it. A mis
 | `background.inset` | `4` | 0 to 10000. Gap between the panel's edge and the background |
 | `background.tile` | `false` | `true` to repeat the texture at its own size instead of stretching it |
 | `border` | Grey tooltip border | Table, or `false` for none |
-| `border.texture` | Tooltip border | Border texture path or file ID |
+| `border.texture` | Tooltip border | Border texture path, file ID or `"atlas:"` and the name of an atlas, such as `"atlas:UI-HUD-ActionBar-Frame"`. See [Borders](/architecture.md#borders) |
 | `border.color` | | `r`, `g`, `b` and `a`, each from 0 to 1 |
-| `border.size` | `16` | 1 to 10000. Thickness of the border tiles |
+| `border.size` | `16` | 1 to 10000. Thickness of the border tiles. Not used for an atlas |
 
 ## The editor and the API
 

@@ -26,6 +26,7 @@ local BUILT_IN = {
 		["Interface\\DialogFrame\\UI-DialogBox-Border"] = "Dialog",
 		["Interface\\DialogFrame\\UI-DialogBox-Gold-Border"] = "Dialog, gold",
 		["Interface\\Glues\\Common\\TextPanel-Border"] = "Text panel",
+		["atlas:UI-HUD-ActionBar-Frame"] = "Action bar",
 	},
 	formula = {
 		["targetWidth / 2"] = "Half of the width",
@@ -68,31 +69,63 @@ local function DescribeUnknown(value)
 	return name .. " (not in the library)"
 end
 
-local function CollectChoices(kind, current)
-	local names = CopyTable(BUILT_IN[kind])
-	for name, value in pairs(Store.GetLibrary(kind)) do
-		names[value] = name
+local function GetOwnId(key)
+	if type(key) == "string" and key:find(OWN_PREFIX, 1, true) == 1 then
+		return key:sub(#OWN_PREFIX + 1)
 	end
-	if kind ~= FORMULA then
-		AddSharedTextures(names, kind)
-	end
-	names[current] = names[current] or DescribeUnknown(current)
-
-	return names
 end
 
 function Library.List(kind)
-	local names = {}
-	for name in pairs(Store.GetLibrary(kind)) do
-		names[#names + 1] = name
+	local entries = Store.GetLibrary(kind)
+	local ids = {}
+	for id in pairs(entries) do
+		ids[#ids + 1] = id
 	end
-	table.sort(names)
+	table.sort(ids, function(first, second)
+		return entries[first].name < entries[second].name
+	end)
 
-	return names
+	return ids
 end
 
-function Library.Get(kind, name)
-	return Store.GetLibrary(kind)[name]
+function Library.Get(kind, id)
+	local entry = Store.GetLibrary(kind)[id]
+	return entry and entry.value
+end
+
+function Library.GetName(kind, id)
+	return Store.GetLibrary(kind)[id].name
+end
+
+function Library.GetChoiceKey(kind, current, link)
+	if link and Store.GetLibrary(kind)[link] then
+		return OWN_PREFIX .. link
+	end
+
+	return current
+end
+
+function Library.ResolveChoice(kind, key)
+	local id = GetOwnId(key)
+	if id then
+		return Library.Get(kind, id), id
+	end
+
+	return key
+end
+
+local function CollectChoices(kind, current, link)
+	local names = CopyTable(BUILT_IN[kind])
+	if kind ~= FORMULA then
+		AddSharedTextures(names, kind)
+	end
+	for id, entry in pairs(Store.GetLibrary(kind)) do
+		names[OWN_PREFIX .. id] = entry.name
+	end
+	local key = Library.GetChoiceKey(kind, current, link)
+	names[key] = names[key] or DescribeUnknown(current)
+
+	return names
 end
 
 function Library.IsSameColor(first, second)
@@ -129,7 +162,7 @@ local function IsSameValue(kind, first, second)
 	return first == second
 end
 
-function Library.FindValueProblem(kind, value, ownName)
+function Library.FindValueProblem(kind, value, ownId)
 	if value == "" then
 		return kind == FORMULA and "Enter a formula." or "Enter a path."
 	end
@@ -143,41 +176,35 @@ function Library.FindValueProblem(kind, value, ownName)
 		return "The path has to start with Interface\\"
 	end
 
-	for name, saved in pairs(Store.GetLibrary(kind)) do
-		if IsSameValue(kind, saved, value) and name ~= ownName then
-			return ('This is already in the library as "%s".'):format(name)
+	for id, entry in pairs(Store.GetLibrary(kind)) do
+		if IsSameValue(kind, entry.value, value) and id ~= ownId then
+			return ('This is already in the library as "%s".'):format(entry.name)
 		end
 	end
 end
 
 function Library.Add(kind, name, value)
-	Store.GetLibrary(kind)[name] = value
+	return Store.AddLibraryEntry(kind, name, value)
 end
 
-function Library.Rename(kind, name, newName)
-	local entries = Store.GetLibrary(kind)
-	local value = entries[name]
-	entries[name] = nil
-	entries[newName] = value
+function Library.Rename(kind, id, newName)
+	Store.GetLibrary(kind)[id].name = newName
 end
 
-function Library.Change(kind, name, value)
-	local entries = Store.GetLibrary(kind)
-	local previous = entries[name]
-	entries[name] = value
-	Store.ReplaceValue(kind, previous, value)
+function Library.Change(kind, id, value)
+	Store.ChangeLibraryEntry(kind, id, value)
 end
 
-function Library.Remove(kind, name)
-	Store.GetLibrary(kind)[name] = nil
+function Library.Remove(kind, id)
+	Store.RemoveLibraryEntry(kind, id)
 end
 
-function Library.GetChoices(kind, current)
-	return CollectChoices(kind, current)
+function Library.GetChoices(kind, current, link)
+	return CollectChoices(kind, current, link)
 end
 
-function Library.GetChoiceOrder(kind, current)
-	local names = CollectChoices(kind, current)
+function Library.GetChoiceOrder(kind, current, link)
+	local names = CollectChoices(kind, current, link)
 	local order = {}
 	for value in pairs(names) do
 		order[#order + 1] = value
@@ -206,8 +233,8 @@ function Library.GetColorChoices()
 	for _, entry in ipairs(BUILT_IN_COLORS) do
 		choices[GAME_PREFIX .. entry.name] = Swatch(entry.color) .. " " .. entry.name
 	end
-	for name, color in pairs(Store.GetLibrary(COLOR)) do
-		choices[OWN_PREFIX .. name] = Swatch(color) .. " " .. name
+	for id, entry in pairs(Store.GetLibrary(COLOR)) do
+		choices[OWN_PREFIX .. id] = Swatch(entry.value) .. " " .. entry.name
 	end
 
 	return choices
@@ -218,20 +245,20 @@ function Library.GetColorOrder()
 	for _, entry in ipairs(BUILT_IN_COLORS) do
 		order[#order + 1] = GAME_PREFIX .. entry.name
 	end
-	for _, name in ipairs(Library.List(COLOR)) do
-		order[#order + 1] = OWN_PREFIX .. name
+	for _, id in ipairs(Library.List(COLOR)) do
+		order[#order + 1] = OWN_PREFIX .. id
 	end
 
 	return order
 end
 
 function Library.GetColor(key)
-	local name = key:sub(#OWN_PREFIX + 1)
-	if key:find(OWN_PREFIX, 1, true) == 1 then
-		return CopyTable(Store.GetLibrary(COLOR)[name])
+	local id = GetOwnId(key)
+	if id then
+		return CopyTable(Library.Get(COLOR, id)), id
 	end
 
-	name = key:sub(#GAME_PREFIX + 1)
+	local name = key:sub(#GAME_PREFIX + 1)
 	for _, entry in ipairs(BUILT_IN_COLORS) do
 		if entry.name == name then
 			return CopyTable(entry.color)
@@ -239,18 +266,11 @@ function Library.GetColor(key)
 	end
 end
 
-function Library.GetOwnColorName(key)
-	if key:find(OWN_PREFIX, 1, true) == 1 then
-		return key:sub(#OWN_PREFIX + 1)
-	end
+function Library.GetOwnColorId(key)
+	return GetOwnId(key)
 end
 
-function Library.FindColorKey(color)
-	for _, name in ipairs(Library.List(COLOR)) do
-		if Library.IsSameColor(Store.GetLibrary(COLOR)[name], color) then
-			return OWN_PREFIX .. name
-		end
-	end
+function Library.FindBuiltInColorKey(color)
 	for _, entry in ipairs(BUILT_IN_COLORS) do
 		if Library.IsSameColor(entry.color, color) then
 			return GAME_PREFIX .. entry.name
@@ -258,16 +278,12 @@ function Library.FindColorKey(color)
 	end
 end
 
-local function AddEntries(entries, source, values)
-	for name, value in pairs(values) do
-		entries[#entries + 1] = { name = name, value = value, source = source }
-	end
-end
-
 local function ListEntries(kind)
 	local entries = {}
 	if Store.IsOpen() then
-		AddEntries(entries, "own", Store.GetLibrary(kind))
+		for _, entry in pairs(Store.GetLibrary(kind)) do
+			entries[#entries + 1] = { name = entry.name, value = entry.value, source = "own" }
+		end
 	end
 
 	if kind == COLOR then
@@ -281,7 +297,9 @@ local function ListEntries(kind)
 	end
 
 	if kind ~= FORMULA and kind ~= COLOR then
-		AddEntries(entries, "shared", GetSharedTextures(kind))
+		for name, value in pairs(GetSharedTextures(kind)) do
+			entries[#entries + 1] = { name = name, value = value, source = "shared" }
+		end
 	end
 
 	return entries

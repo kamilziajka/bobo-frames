@@ -139,10 +139,9 @@ local function BuildDraft(kind)
 				return not draft.name or not (draft.value or kind.isColor)
 			end,
 			func = function()
-				local name = draft.name
-				Library.Add(kind.key, name, draft.value or CopyTable(WHITE))
+				local id = Library.Add(kind.key, draft.name, draft.value or CopyTable(WHITE))
 				drafts[kind.key] = nil
-				ns.Editor.SelectLibrary(kind.key, name)
+				ns.Editor.SelectLibrary(kind.key, id)
 			end,
 		},
 	}
@@ -160,9 +159,10 @@ local function BuildDraft(kind)
 	return { type = "group", name = "Add a " .. kind.single, order = 2, inline = true, args = args }
 end
 
-local function BuildEntry(kind, name, order)
+local function BuildEntry(kind, id, order)
+	local name = Library.GetName(kind.key, id)
 	local function GetValue()
-		return Library.Get(kind.key, name)
+		return Library.Get(kind.key, id)
 	end
 
 	local args = {
@@ -180,8 +180,8 @@ local function BuildEntry(kind, name, order)
 			set = function(_, text)
 				text = strtrim(text)
 				if text ~= name then
-					Library.Rename(kind.key, name, text)
-					ns.Editor.SelectLibrary(kind.key, text)
+					Library.Rename(kind.key, id, text)
+					ns.Editor.SelectLibrary(kind.key, id)
 				end
 			end,
 		},
@@ -194,10 +194,10 @@ local function BuildEntry(kind, name, order)
 				return tostring(GetValue())
 			end,
 			validate = function(_, text)
-				return Library.FindValueProblem(kind.key, Library.Clean(kind.key, text), name) or true
+				return Library.FindValueProblem(kind.key, Library.Clean(kind.key, text), id) or true
 			end,
 			set = function(_, text)
-				Library.Change(kind.key, name, Library.Clean(kind.key, text))
+				Library.Change(kind.key, id, Library.Clean(kind.key, text))
 			end,
 		},
 		delete = {
@@ -207,7 +207,7 @@ local function BuildEntry(kind, name, order)
 			confirm = true,
 			confirmText = ('Delete "%s" from the library? Panels and themes that use it keep it.'):format(name),
 			func = function()
-				Library.Remove(kind.key, name)
+				Library.Remove(kind.key, id)
 				ns.Editor.SelectLibrary(kind.key)
 			end,
 		},
@@ -215,7 +215,7 @@ local function BuildEntry(kind, name, order)
 	AddPreview(args, kind, 3, GetValue)
 	if kind.isColor then
 		ColorValue(args, GetValue, function(color)
-			Library.Change(kind.key, name, color)
+			Library.Change(kind.key, id, color)
 		end)
 	end
 
@@ -227,8 +227,8 @@ local function BuildKind(kind, order)
 		help = { type = "description", name = kind.help, order = 1 },
 		draft = BuildDraft(kind),
 	}
-	for index, name in ipairs(Library.List(kind.key)) do
-		args[LibraryOptions.GetKey(name)] = BuildEntry(kind, name, 10 + index)
+	for index, id in ipairs(Library.List(kind.key)) do
+		args[LibraryOptions.GetKey(id)] = BuildEntry(kind, id, 10 + index)
 	end
 
 	return { type = "group", name = kind.title, order = order, args = args }
@@ -250,6 +250,6 @@ function LibraryOptions.Build()
 	return { type = "group", name = "Library", order = 3, args = args }
 end
 
-function LibraryOptions.GetKey(name)
-	return "entry:" .. name
+function LibraryOptions.GetKey(id)
+	return "entry:" .. id
 end
