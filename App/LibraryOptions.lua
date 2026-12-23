@@ -56,7 +56,7 @@ local KINDS = {
 		title = "Colors",
 		single = "color",
 		valueName = "Color",
-		help = "Colors you use often. They appear in the color list of every panel and theme.\n",
+		help = "Colors you use often. They appear in the color list of every panel and theme.",
 		isColor = true,
 	},
 	{
@@ -156,7 +156,7 @@ local function BuildDraft(kind)
 		end)
 	end
 
-	return { type = "group", name = "Add a " .. kind.single, order = 2, inline = true, args = args }
+	return { type = "group", name = "Add a " .. kind.single, order = 1, inline = true, args = args }
 end
 
 local function BuildEntry(kind, id, order)
@@ -224,8 +224,13 @@ end
 
 local function BuildKind(kind, order)
 	local args = {
-		help = { type = "description", name = kind.help, order = 1 },
 		draft = BuildDraft(kind),
+		help = {
+			type = "description",
+			name = strtrim(kind.help),
+			order = 2,
+			dialogControl = ns.HelpBox.TYPE,
+		},
 	}
 	for index, id in ipairs(Library.List(kind.key)) do
 		args[LibraryOptions.GetKey(id)] = BuildEntry(kind, id, 10 + index)

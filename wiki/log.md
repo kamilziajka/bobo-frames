@@ -1,7 +1,9 @@
 # Knowledge base update log
 
 ## 2026-12-23
+* **Update**: Documented why `/link` can be missing in the Claude desktop app and how to get it back.
 
+* **Update**: Documented the help box below the form on the library pages, its widget and its info icon.
 * **Update**: Documented the ids of library entries, the links from panels and themes to them and saved data version 3.
 * **Update**: Documented the `/link` skill that switches the game between a worktree and the main checkout.
 * **Update**: Documented the minimap button, its setting, its saved data and the client's menu function.
