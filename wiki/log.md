@@ -2,7 +2,7 @@
 
 ## 2026-12-24
 
-* **Update**: Set the version to 1.0.0 and removed the wording that called the API experimental. Nothing is tagged or released yet.
+* **Update**: Set the version to 1.0.0 and removed the wording that called the API experimental.
 
 ## 2026-12-23
 
