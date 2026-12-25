@@ -40,7 +40,7 @@ local panel = client:CreatePanel("chat", {
 panel:Update({ width = 500 })
 ```
 
-The API is experimental until version 1.0. A working example addon is in [examples/BoboFramesExample](examples/BoboFramesExample).
+A working example addon is in [examples/BoboFramesExample](examples/BoboFramesExample).
 
 ## Documentation
 

@@ -6,7 +6,7 @@ description: "How another addon creates and manages panels with Bobo Frames."
 
 # API
 
-The API is experimental and can change before version 1.0. `BoboFrames.API_VERSION` is `1`. It goes up with each release that changes the API, also when a release only adds calls, so `BoboFrames.API_VERSION >= n` tells you that the calls of version `n` exist. Version 1 has not been released yet, so calls added before the first release keep it at `1`.
+`BoboFrames.API_VERSION` is `1`. It goes up with each release that changes the API, also when a release only adds calls, so `BoboFrames.API_VERSION >= n` tells you that the calls of version `n` exist. Version 1 has not been released yet, so calls added before the first release keep it at `1`.
 
 ## Set up
 

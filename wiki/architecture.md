@@ -7,7 +7,7 @@ generated: { by: "globu/1.4.0", at: 2026-12-23T22:55:51Z }
 
 # Architecture
 
-Bobo Frames is a World of Warcraft addon for the Forever client. Version 0.1.0 has a panel engine, a public API, saved panels with profiles, attaching to other frames, themes, a library, an editor and a log window.
+Bobo Frames is a World of Warcraft addon for the Forever client. Version 1.0.0 has a panel engine, a public API, saved panels with profiles, attaching to other frames, themes, a library, an editor and a log window.
 
 ## Layers
 
