@@ -9,7 +9,7 @@ You make panels in an in-game editor, and other addons can make them through a L
 - **Panels with a background and a border.** Use a texture or a solid color, with any color and opacity.
 - **An editor in game.** Drag panels to move them, drag a corner to resize them and change everything else in a settings window.
 - **Attach a panel to any frame** by pointing at it. The panel follows the frame's size and position, or takes its size from a formula such as `targetWidth / 2 + 10`.
-- **Themes.** A theme is a look that panels share. Five come with the addon and you can make your own.
+- **Themes.** A theme is a look that panels share. Seven come with the addon and you can make your own.
 - **A library** for your own textures, colors and size formulas. Textures that other addons share through LibSharedMedia-3.0 show up too.
 - **Profiles**, so characters can share a set of panels or have their own.
 - **A public API**, so another addon can create and manage its own panels.

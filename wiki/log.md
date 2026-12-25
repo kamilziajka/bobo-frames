@@ -1,5 +1,9 @@
 # Knowledge base update log
 
+## 2026-12-25
+
+* **Update**: Documented the CurseForge upload in the release workflow, `scripts/curseforge.py` and `CHANGELOG.md`.
+
 ## 2026-12-24
 
 * **Update**: Set the version to 1.0.0 and removed the wording that called the API experimental.
