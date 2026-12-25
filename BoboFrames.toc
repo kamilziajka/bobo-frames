@@ -2,7 +2,7 @@
 ## Title: Bobo Frames
 ## Notes: Create decorative panels, backgrounds and borders for your UI.
 ## Author: kamilziajka
-## Version: 0.1.0
+## Version: 1.0.0
 ## X-License: MIT
 ## IconTexture: Interface\AddOns\BoboFrames\Media\Icon
 ## SavedVariables: BoboFramesDB

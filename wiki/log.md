@@ -1,5 +1,9 @@
 # Knowledge base update log
 
+## 2026-12-24
+
+* **Update**: Set the version to 1.0.0 and removed the wording that called the API experimental. Nothing is tagged or released yet.
+
 ## 2026-12-23
 
 * **Update**: Documented that saved data of a newer version is refused and that a backup is kept before a conversion.
