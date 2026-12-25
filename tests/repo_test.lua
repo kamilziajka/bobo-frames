@@ -92,6 +92,14 @@ test("repo: the TOC has a version and an interface number", function()
 	expect.contains(toc, "## SavedVariables: BoboFramesDB")
 end)
 
+test("repo: the changelog covers the version in the TOC", function()
+	local version = harness.read(wow.TOC):match("## Version: (%d+%.%d+%.%d+)")
+
+	local changelog = harness.read("CHANGELOG.md"):gsub("\r", "")
+
+	expect.contains(changelog, "\n## " .. version .. "\n")
+end)
+
 test("repo: every source file compiles", function()
 	for _, file in ipairs(ListSourceFiles()) do
 		local compiled, problem = loadfile(harness.path(file))

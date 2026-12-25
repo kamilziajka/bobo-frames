@@ -96,13 +96,24 @@ With `--tag v0.1.0` the script also checks that the tag matches the TOC version 
 
 ## Release
 
-Releases are built from version tags. Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which runs the tests, builds the zip with `python3 scripts/build.py --tag <tag>` and attaches it to a new GitHub release for that tag, with notes generated from the commits. The workflow only needs the `contents: write` permission and the built-in token. It does not upload to CurseForge, Wago or any other addon site.
+Releases are built from version tags. Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`, which runs the tests, builds the zip with `python3 scripts/build.py --tag <tag>` and attaches it to a new GitHub release for that tag, with notes generated from the pull requests. A second job, `curseforge`, then downloads that zip and uploads it to [CurseForge](https://www.curseforge.com/wow/addons/bobo-frames) with `scripts/curseforge.py`, so both places serve the same file.
+
+The upload takes everything from the repo:
+
+| Value | Source |
+|---|---|
+| Project | `## X-Curse-Project-ID:` in `BoboFrames.toc` |
+| Game versions | `## Interface:` in `BoboFrames.toc`, so `16001` becomes 1.60.1. Several numbers are separated by commas |
+| Changelog | The section of `CHANGELOG.md` for the version, written for players |
+| Token | The repository secret `CURSEFORGE_TOKEN`, an API token made in the author settings on CurseForge |
+
+The file is uploaded as a release and goes live after CurseForge approves it. To see what would be sent without contacting CurseForge, build the zip and run `python scripts/curseforge.py --dry-run`.
 
 The version lives in `BoboFrames.toc` and the tag has to repeat it. The build does not rewrite the TOC: a tag that disagrees with `## Version:` fails the workflow before any release is made, so the tagged commit always holds the version that ships.
 
 To cut a release:
 
-1. Set `## Version: X.Y.Z` in `BoboFrames.toc`, add a line to `wiki/log.md` and commit to `main`.
+1. Set `## Version: X.Y.Z` in `BoboFrames.toc`, add a `## X.Y.Z` section to `CHANGELOG.md` and a line to `wiki/log.md`. Merge that into `main`. A test fails when the changelog section is missing.
 2. Run `lua5.1 tests/run.lua`, `luacheck .` and `python scripts/build.py`, and check the zip.
 3. Tag that commit and push the tag:
 
@@ -111,7 +122,9 @@ To cut a release:
    git push origin vX.Y.Z
    ```
 
-4. Watch the Release workflow on GitHub. When it is green, the release with `BoboFrames-X.Y.Z.zip` is on the Releases page.
+4. Watch the Release workflow on GitHub. When it is green, the release with `BoboFrames-X.Y.Z.zip` is on the Releases page and the file is waiting for approval on CurseForge.
+
+If only the `curseforge` job fails, for example because the token has expired, fix the cause and re-run the failed job on GitHub. The release on GitHub stays as it is. Do not re-run it after the file was uploaded, because that uploads it a second time.
 
 If the workflow fails on the version check, delete the tag (`git push origin :refs/tags/vX.Y.Z` and `git tag -d vX.Y.Z`), fix the TOC and tag again.
 

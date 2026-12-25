@@ -59,7 +59,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `App/Startup.lua` | Game events that start the addon |
 | `examples/` | A separate example addon that uses the public API. Not part of the addon |
 | `tests/` | Tests that run outside the game, see [Development](/development.md). Not part of the addon |
-| `scripts/` | The script that builds the release zip, see [Development](/development.md). Not part of the addon |
+| `scripts/` | The scripts that build the release zip and upload it to CurseForge, see [Development](/development.md). Not part of the addon |
 
 ## Shared table
 
