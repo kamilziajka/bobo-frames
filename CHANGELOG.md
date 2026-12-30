@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Export panels, themes and library entries as a string, from the new Import and export page or with the Export button on each of them
+- Import a string step by step: see what it holds, tick what you want, review each item, rename it or replace your own, then confirm
+
 ## 1.0.0
 
 First public release.

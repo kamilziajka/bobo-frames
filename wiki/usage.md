@@ -1,7 +1,7 @@
 ---
 type: "Guide"
 title: "Usage"
-description: "Installing the addon, creating panels, using themes, the library and profiles in the editor, and reading the log."
+description: "Installing the addon, creating panels, using themes, the library, profiles and import and export in the editor, and reading the log."
 generated: { by: "globu/1.4.0", at: 2026-12-23T22:55:51Z }
 ---
 
@@ -166,6 +166,43 @@ Open **Profiles** in the editor to create, choose, copy, reset or delete a profi
 The game writes saved settings to disk at logout and `/reload`.
 
 If you go back to an older version of Bobo Frames, it may say that your saved data is from a newer version. It then shows no panels and does not open the editor, and your data stays as it is. Update the addon to use it again.
+
+## Import and export
+
+**Import and export** in the editor turns panels, themes and library entries into a string of text and back. Use it to share a layout with someone else or to copy it to another account.
+
+### Export
+
+Open the **Export** tab and tick what you want. The lists show the panels of the current profile, your own themes and your library entries. The string appears in the box at the bottom. Click into the box, press Ctrl+A and then Ctrl+C.
+
+| Control | Result |
+|---|---|
+| Tick everything, Tick all panels, Untick everything | Change all checkboxes at once |
+| Include what the selection uses | Also exports the themes of the ticked panels and the library entries that the ticked panels and themes are linked to. It is on by default, and the line above the box names what was added |
+
+Every panel, every theme of your own and every library entry also has an **Export** button on its page. It opens the Export tab with only that one ticked.
+
+Built-in themes are not exported, because everyone has them. General settings, the minimap button and the lock of a panel are not exported either.
+
+### Import
+
+Open the **Import** tab, paste a string into the box and press **Accept**. Nothing is saved until you press **Import** on the last step, and **Cancel** leaves at any point.
+
+1. **The list** shows every item in the string, ticked. Untick what you do not want. A note next to a name tells you that the name is taken, that you already have that library entry or that the item cannot be imported, with the reason below the list.
+2. **Review one by one** goes through the ticked items. Each page shows the kind of item, its name and what it holds. Change the name here if you like. **Skip this one** unticks the item. **Import without review** on the list goes straight to the next step.
+3. **The summary** lists what will be imported and under which names. Press **Import**. Panels go into the current profile.
+
+When a name is already taken, the item gets a free name such as `Chat backdrop 2`. For a panel or a theme of your own you can turn on **Replace the existing one** instead, which overwrites yours.
+
+Themes and library entries follow the panels that use them:
+
+- A panel follows its theme when the theme gets a new name during the import.
+- When the theme is in the string but not ticked, the panel uses your own theme of that name. If you have none, the theme's look is copied into the panel.
+- When the theme is neither in the string nor one of yours, the panel gets the default look where it has no settings of its own.
+- A library entry you already have, with the same value, is not added again. Panels and themes from the string are linked to yours.
+- A link to a library entry that is not imported is dropped. The panel or theme keeps the value.
+
+A string from an older version of Bobo Frames is converted during the import. A string from a newer version is refused, so update the addon first. The result of the import is shown on the Import tab and written to the log.
 
 ## Commands
 

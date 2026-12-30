@@ -93,6 +93,7 @@ local function BuildTheme(name, order)
 				end,
 			},
 			duplicate = BuildDuplicate(name),
+			export = ns.TransferOptions.BuildExportButton("theme", name, 3.5),
 			delete = {
 				type = "execute",
 				name = "Delete",

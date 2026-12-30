@@ -25,10 +25,14 @@ Engine\Border.lua
 Engine\Themes.lua
 Engine\Engine.lua
 Api.lua
+App\Migrations.lua
 App\Links.lua
 App\Store.lua
 App\Library.lua
 App\ColorText.lua
+App\Json.lua
+App\Base64.lua
+App\Transfer.lua
 App\ColorPicker.lua
 App\ColorSwatch.lua
 App\HelpBox.lua
@@ -39,6 +43,7 @@ App\LibraryOptions.lua
 App\GeneralOptions.lua
 App\AboutHeader.lua
 App\AboutOptions.lua
+App\TransferOptions.lua
 App\Options.lua
 App\Movers.lua
 App\Picker.lua

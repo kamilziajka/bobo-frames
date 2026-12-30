@@ -13,6 +13,11 @@ local function BuildPages()
 			return {}
 		end,
 	}
+	ns.TransferOptions = {
+		BuildExportButton = function(_, _, order)
+			return { type = "execute", order = order }
+		end,
+	}
 	wow.loadFile("App/LibraryOptions.lua", wow.ADDON, ns)
 	ns.Store.Open()
 	for _, kind in ipairs(KINDS) do

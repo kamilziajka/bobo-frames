@@ -253,3 +253,30 @@ test("links: an entry an older version added next to newer ones gets an id", fun
 	expect.equal(Library.GetName("color", id), "Tan")
 	expect.same(Library.Get("color", FindId(Library, "color", "Red")), RED)
 end)
+
+test("links: links are visited by kind and remapped to other ids", function()
+	local _, _, ns = Load()
+	local record = {
+		widthFormula = "targetWidth",
+		border = { color = TAN },
+		links = { widthFormula = "one", ["border.color"] = "two", ["background.color"] = "three", unknown = "four" },
+	}
+	local seen = {}
+	ns.Links.Visit(record, function(kind, id, key)
+		seen[key] = kind .. ":" .. id
+	end)
+
+	expect.same(seen, {
+		widthFormula = "formula:one",
+		["border.color"] = "color:two",
+		["background.color"] = "color:three",
+	})
+
+	ns.Links.Remap(record, function(kind, id)
+		return kind == "color" and id:upper() or nil
+	end)
+	expect.same(record.links, { ["border.color"] = "TWO" })
+
+	ns.Links.Remap(record, function() end)
+	expect.equal(record.links, nil)
+end)

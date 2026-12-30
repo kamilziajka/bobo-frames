@@ -200,6 +200,7 @@ local function BuildEntry(kind, id, order)
 				Library.Change(kind.key, id, Library.Clean(kind.key, text))
 			end,
 		},
+		export = ns.TransferOptions.BuildExportButton(kind.key, id, 3.5),
 		delete = {
 			type = "execute",
 			name = "Delete",

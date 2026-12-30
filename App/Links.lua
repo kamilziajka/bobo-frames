@@ -137,3 +137,24 @@ function Links.Match(record, findId)
 	end
 	SetLinks(record, links)
 end
+
+function Links.Visit(record, visit)
+	for key, id in pairs(record.links or {}) do
+		if PATHS[key] then
+			visit(PATHS[key].kind, id, key)
+		end
+	end
+end
+
+function Links.Remap(record, findId)
+	local links = {}
+	if type(record.links) == "table" then
+		for key, id in pairs(record.links) do
+			local path = PATHS[key]
+			if path and type(id) == "string" and Read(record, path) ~= nil then
+				links[key] = findId(path.kind, id)
+			end
+		end
+	end
+	SetLinks(record, links)
+end

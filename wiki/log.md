@@ -1,5 +1,9 @@
 # Knowledge base update log
 
+## 2026-12-30
+
+* **Update**: Documented import and export: the page in the editor, the `BF1` string format with its two version numbers, how an import treats names, themes and links, the new files and tests, and `BoboFrames:FindDefinitionProblem` and `BoboFrames:FindThemeProblem`.
+
 ## 2026-12-25
 
 * **Update**: Documented the CurseForge upload in the release workflow, `scripts/curseforge.py` and `CHANGELOG.md`.

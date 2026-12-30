@@ -394,9 +394,24 @@ function wow.loadLibrary(sharedMedia, saved)
 		return (text:gsub("^%s+", ""):gsub("%s+$", ""))
 	end
 
+	function _G.strlenutf8(text)
+		return #text
+	end
+
+	wow.loadFile("App/Migrations.lua", wow.ADDON, ns)
 	wow.loadFile("App/Links.lua", wow.ADDON, ns)
 	wow.loadFile("App/Store.lua", wow.ADDON, ns)
 	wow.loadFile("App/Library.lua", wow.ADDON, ns)
+
+	return ns
+end
+
+function wow.loadTransfer(saved)
+	local ns = wow.loadLibrary(nil, saved)
+	for _, file in ipairs({ "ColorText", "Json", "Base64", "Transfer" }) do
+		wow.loadFile("App/" .. file .. ".lua", wow.ADDON, ns)
+	end
+	ns.Store.Open()
 
 	return ns
 end

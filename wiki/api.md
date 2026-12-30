@@ -41,6 +41,8 @@ A client owns its panels. Two clients can use the same panel id.
 | `BoboFrames:NewClient(name)` | Creates a client. The name has to be unique, so use your addon's name |
 | `BoboFrames:GetBuiltInThemes()` | A copy of the built-in themes by name |
 | `BoboFrames:FindFormulaProblem(formula)` | What is wrong with a formula, or `nil`. The text is written to follow a field name, such as `is not a valid formula: ...` |
+| `BoboFrames:FindDefinitionProblem(definition)` | What is wrong with a panel definition, or `nil`. It runs the same checks as `CreatePanel` and creates nothing |
+| `BoboFrames:FindThemeProblem(style)` | What is wrong with a theme's style, or `nil`. It runs the same checks as `SetTheme` |
 | `BoboFrames:ListLibrary(kind)` | The player's library entries of one kind, see [Library](#library) |
 | `BoboFrames:MergeDefinitions(base, changes)` | A new definition with the changes applied to the base. Both have to be tables |
 | `BoboFrames:FillDefaults(definition)` | A copy of the definition with every default filled in, except `anchor.relativePoint`, which stays empty when it follows `point`. It does not check the fields |
@@ -206,6 +208,7 @@ The editor creates its panels through this API, so a definition can express ever
 | Create, change, duplicate and delete a theme | `client:SetTheme`, `client:GetTheme`, `client:RemoveTheme`. To rename one, set it under the new name, update its panels and remove the old one |
 | Library of textures, colors and formulas | `BoboFrames:ListLibrary(kind)` reads it. Adding, renaming, changing and deleting entries are not available. A definition holds the path, color or formula itself, and any valid value works without a library entry |
 | Textures shared through LibSharedMedia-3.0 | `BoboFrames:ListLibrary(kind)` lists them with the source `"shared"`. Pass the texture path in the definition |
+| Import and export | Not available. `BoboFrames:FindDefinitionProblem` and `BoboFrames:FindThemeProblem` check a definition or style that came from outside |
 | Profiles and saving | Not available. Bobo Frames does not save a client's panels or themes |
 | Theme for new panels | Not available. Pass `theme` when you create the panel |
 | Dragging and resizing on screen | Not available. The overlays only cover the panels made in the editor |
