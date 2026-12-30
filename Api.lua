@@ -385,6 +385,14 @@ function BoboFrames:FindFormulaProblem(formula)
 	return ns.Formula.FindProblem(formula)
 end
 
+function BoboFrames:FindDefinitionProblem(definition)
+	return Definition.FindProblem(definition)
+end
+
+function BoboFrames:FindThemeProblem(style)
+	return Definition.FindStyleProblem(style)
+end
+
 function BoboFrames:GetBuiltInThemes()
 	return Definition.Copy(BuiltInThemes)
 end

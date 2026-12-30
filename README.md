@@ -12,6 +12,7 @@ You make panels in an in-game editor, and other addons can make them through a L
 - **Themes.** A theme is a look that panels share. Seven come with the addon and you can make your own.
 - **A library** for your own textures, colors and size formulas. Textures that other addons share through LibSharedMedia-3.0 show up too.
 - **Profiles**, so characters can share a set of panels or have their own.
+- **Import and export.** Share panels, themes and library entries as a string, and choose what to take from someone else's.
 - **A public API**, so another addon can create and manage its own panels.
 - **A log window** that makes problems easy to report.
 

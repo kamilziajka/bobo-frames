@@ -1,6 +1,6 @@
 local _, ns = ...
 
-local Links = ns.Links
+local Links, Migrations = ns.Links, ns.Migrations
 
 local Store = {}
 ns.Store = Store
@@ -20,7 +20,7 @@ local MAX_NAME_LENGTH = 40
 local DUPLICATE_OFFSET = 20
 local ATTACH_EXTRA = 12
 local SCREEN = "UIParent"
-local SAVED_VERSION = 3
+local SAVED_VERSION = Migrations.VERSION
 local ID_PATTERN = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx"
 
 local client = BoboFrames:NewClient(ns.name)
@@ -133,39 +133,6 @@ local function VisitSavedPanels(visit)
 	end
 end
 
-local function ConvertMatchSize(definition)
-	local anchor = definition.anchor
-	if not anchor or anchor.matchSize == nil then
-		return
-	end
-
-	if anchor.matchSize then
-		definition.widthSource = "target"
-		definition.heightSource = "target"
-	end
-	anchor.matchSize = nil
-end
-
-local function ConvertPadding(definition)
-	local anchor = definition.anchor
-	if not anchor then
-		return
-	end
-
-	local padding = anchor.padding or {}
-	local left, right = padding.left or 0, padding.right or 0
-	local top, bottom = padding.top or 0, padding.bottom or 0
-	if definition.widthSource == "target" then
-		definition.extraWidth = left + right
-		anchor.x = (right - left) / 2
-	end
-	if definition.heightSource == "target" then
-		definition.extraHeight = top + bottom
-		anchor.y = (top - bottom) / 2
-	end
-	anchor.padding = nil
-end
-
 local function VisitSavedRecords(visit)
 	VisitSavedPanels(visit)
 	for _, theme in pairs(db.global.themes) do
@@ -270,8 +237,9 @@ local function ConvertSavedData()
 		BackUp(version)
 	end
 	if hasOldPanels then
-		VisitSavedPanels(ConvertMatchSize)
-		VisitSavedPanels(ConvertPadding)
+		VisitSavedPanels(function(definition)
+			Migrations.ConvertPanel(definition, version)
+		end)
 	end
 	if hasOldLibrary then
 		ConvertLibrary()
@@ -333,6 +301,13 @@ end
 
 function Store.GetDefinition(id)
 	return StripPanel(db.profile.panels[id])
+end
+
+function Store.GetPanelRecord(id)
+	local record = CopyTable(db.profile.panels[id])
+	record.locked = nil
+
+	return record
 end
 
 function Store.IsPanelLocked(id)
@@ -492,6 +467,10 @@ local function ReplaceDefinition(id, definition)
 	Store.AddPanel(id, definition)
 end
 
+function Store.ReplacePanel(id, record)
+	ReplaceDefinition(id, record)
+end
+
 function Store.SetPanelTheme(id, name)
 	local definition = CopyTable(db.profile.panels[id])
 	definition.theme = name
@@ -564,6 +543,14 @@ end
 
 function Store.GetTheme(name)
 	return Links.Strip(db.global.themes[name] or builtInThemes[name])
+end
+
+function Store.GetThemeRecord(name)
+	return CopyTable(db.global.themes[name])
+end
+
+function Store.IsOwnTheme(name)
+	return db.global.themes[name] ~= nil
 end
 
 function Store.GetThemeLink(name, key)
@@ -662,6 +649,16 @@ function Store.AddLibraryEntry(kind, name, value)
 	return id
 end
 
+function Store.ImportLibraryEntry(kind, id, name, value)
+	local entries = db.global.library[kind]
+	if entries[id] then
+		id = NewId(entries)
+	end
+	entries[id] = { name = name, value = value }
+
+	return id
+end
+
 function Store.ChangeLibraryEntry(kind, id, value)
 	db.global.library[kind][id].value = value
 	VisitSavedRecords(function(record)
@@ -679,6 +676,10 @@ function Store.RemoveLibraryEntry(kind, id)
 	VisitSavedRecords(function(record)
 		Links.Remove(record, kind, id)
 	end)
+end
+
+function Store.GetProfileName()
+	return db:GetCurrentProfile()
 end
 
 function Store.GetProfileOptions()

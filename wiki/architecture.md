@@ -7,7 +7,7 @@ generated: { by: "globu/1.4.0", at: 2026-12-23T22:55:51Z }
 
 # Architecture
 
-Bobo Frames is a World of Warcraft addon for the Forever client. Version 1.0.0 has a panel engine, a public API, saved panels with profiles, attaching to other frames, themes, a library, an editor and a log window.
+Bobo Frames is a World of Warcraft addon for the Forever client. Version 1.0.0 has a panel engine, a public API, saved panels with profiles, attaching to other frames, themes, a library, an editor and a log window. Import and export come after 1.0.0.
 
 ## Layers
 
@@ -34,10 +34,14 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `Engine/Themes.lua` | The built-in themes |
 | `Engine/Engine.lua` | Creates, applies and reuses frames |
 | `Api.lua` | The global `BoboFrames` table, clients and panels |
+| `App/Migrations.lua` | The number of the saved data layout and the steps that convert a panel of an older layout |
 | `App/Store.lua` | Saved panels, themes, library and profiles |
 | `App/Links.lua` | Links from saved panels and themes to library entries |
 | `App/Library.lua` | Lists of textures, colors and formulas: built-in, registered and shared by other addons |
 | `App/ColorText.lua` | Turns colors into hex, 0 to 255 and percentage text, and back |
+| `App/Json.lua` | Turns plain tables into JSON text and back |
+| `App/Base64.lua` | Turns bytes into base64 text and back |
+| `App/Transfer.lua` | Builds export strings, decodes them and imports the chosen items |
 | `App/ColorPicker.lua` | The color window with wheel, opacity and typed values |
 | `App/ColorSwatch.lua` | The swatch that opens the color window, as an AceGUI widget |
 | `App/HelpBox.lua` | The blue box with an info icon that shows help, as an AceGUI widget |
@@ -46,6 +50,7 @@ The app gives the API one thing back: `App/Library.lua` hands a function that li
 | `App/ThemeOptions.lua` | Settings of a theme |
 | `App/LibraryOptions.lua` | Settings of the library |
 | `App/GeneralOptions.lua` | Settings for all profiles, such as the theme for new panels and the minimap button |
+| `App/TransferOptions.lua` | The Import and export page with the import steps and the export lists |
 | `App/AboutHeader.lua` | The top of the About page with the addon's icon, name and version in the right corner, as an AceGUI widget |
 | `App/AboutOptions.lua` | The About page with help and support |
 | `App/Options.lua` | Puts the editor's pages together |
@@ -131,13 +136,45 @@ Two safeguards protect the saved data:
 - **Newer data is refused.** When `global.version` is higher than `SAVED_VERSION`, `Store.Open` returns before it creates the AceDB database, so the game writes the table back unchanged at logout. `Store.IsOpen` is then false. `App/Startup.lua` creates no panels, editor settings or minimap button, and a chat message says why. `/bobo` prints it again. The public API still works for other addons. This only protects against addon versions that have the check.
 - **A backup is made before a conversion.** `global.backup` holds the `version`, `profiles`, `themes` and `library` from just before the last conversion that had something to convert. There is one copy, and a load that converts nothing leaves it alone. The addon never reads it. To restore it, close the game and copy its parts back in the saved data file by hand.
 
-A new saved data version needs a higher `SAVED_VERSION` and a step in `ConvertSavedData` that also triggers the backup. Running a step twice must do no harm, and each step needs a test with data of the previous version.
+A new saved data version needs a higher `Migrations.VERSION` in `App/Migrations.lua`, which `SAVED_VERSION` follows, and a step in `ConvertSavedData` that also triggers the backup. A step that changes one panel belongs in `Migrations.ConvertPanel`, because imports run it too, see [Import and export](#import-and-export). Running a step twice must do no harm, and each step needs a test with data of the previous version.
 
 AceDB fills in defaults when it loads the saved table. A value set to `nil` while playing gets its default back only at the next load, so code that needs the default sets it directly.
 
 When the profile changes, is copied or is reset, all saved panels are released and created again. A saved panel that cannot be shown stays in the profile and the reason is printed.
 
 The libraries come from [Ace3](https://github.com/WoWUIDev/Ace3) at commit `10daff5`, with its license in `Libs/Ace3-LICENSE.txt`: LibStub, CallbackHandler-1.0, AceDB-3.0, AceDBOptions-3.0, AceGUI-3.0, AceConfigRegistry-3.0 and AceConfigDialog-3.0. When several addons bring the same library, LibStub uses the newest version that was loaded.
+
+## Import and export
+
+An export string is the text `BF1:` followed by base64 of JSON. The JSON is one object:
+
+| Field | Value |
+|---|---|
+| `data` | The saved data version the items were written with, see [Saved data](#saved-data) |
+| `addon` | The addon version that made the string. It is only shown to the player |
+| `items` | A list of items, library entries first, then themes, then panels |
+
+Every item has a `type` and a `name`. A `panel` and a `theme` have a `value`, which is the saved definition or style without `links` and `locked`, and an optional `links` table. A `library` item has a `kind`, the entry's `id` and its `value`.
+
+Two numbers version the format, and each has one job:
+
+- **The number after `BF`** says how the text becomes a table. A change to the encoding, such as compression, gets a new number, and the reader for `BF1` stays.
+- **`data`** says which layout the items use. `Transfer.Decode` passes every panel through `Migrations.ConvertPanel`, the same steps the saved data uses, so a string of an older layout is converted while it is read. A string whose `data` or prefix number is higher than the addon knows is refused.
+
+`tests/transfer_test.lua` holds a `BF1` string with data version 3 that has to keep decoding to the same items.
+
+`App/Json.lua` and `App/Base64.lua` are written for this addon and use no game functions. The JSON reader is a parser and never runs the text as code. It stops at 20 levels of nesting, and `Transfer.Decode` refuses text over 500000 characters and strings with more than 500 items. Whole numbers are written with `%.0f`, because `%d` overflows above 2^31 on Windows.
+
+`Transfer.Decode` saves nothing. It returns a session: the items, each with its problem if it has one, whether it is ticked, its new name and whether it replaces an existing one. Items are checked with `BoboFrames:FindDefinitionProblem`, `BoboFrames:FindThemeProblem` and `BoboFrames:FindFormulaProblem`. An item of an unknown type or with a problem stays in the session and cannot be ticked. The import pages only change the session.
+
+`Transfer.Apply` writes the ticked items through `App/Store.lua`, in the order library, themes, panels:
+
+- **Library:** an entry that the player has under the same id with the same value, or under another id with the same value, is not added. The imported id is mapped to the player's id. Any other entry is added under its own id, or under a new one when the id is taken.
+- **Names:** each name is checked again against the saved data and the other ticked items. An item with a name problem is reported and skipped, and the rest goes on.
+- **Themes of panels:** the panel's `theme` becomes the theme's final name. If the theme is not imported, the panel keeps a theme of that name that the player has. Otherwise the theme's sections are merged into the panel together with their links, or the `theme` field is removed when the string does not hold the theme.
+- **Links:** `Links.Remap` replaces each linked id with the mapped one and drops links without a mapped id, with an unknown setting or without a value.
+
+The Import and export page keeps its state in `App/TransferOptions.lua`: the export selection, and the import's session, step and position. The options table is built again on every refresh, like the other pages, so each step is the table for the current state. The lists are `multiselect` options. An Export button on an entity's page replaces the export selection with that entity and selects the Export tab through `Editor.SelectTransfer`.
 
 ## Editor
 

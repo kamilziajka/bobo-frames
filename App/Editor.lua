@@ -55,6 +55,10 @@ function Editor.SelectLibrary(kind, id)
 	end
 end
 
+function Editor.SelectTransfer(tab)
+	Dialog:SelectGroup(APP_NAME, "transfer", tab)
+end
+
 function Editor.SelectPanel(id)
 	if id then
 		Dialog:SelectGroup(APP_NAME, "panels", ns.PanelOptions.GetKey(id))

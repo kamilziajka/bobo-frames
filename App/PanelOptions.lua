@@ -389,6 +389,7 @@ local function BuildPanel(id, order)
 					ns.Editor.SelectPanel(Store.DuplicatePanel(id))
 				end,
 			},
+			export = ns.TransferOptions.BuildExportButton("panel", id, 5.5),
 			delete = {
 				type = "execute",
 				name = "Delete",

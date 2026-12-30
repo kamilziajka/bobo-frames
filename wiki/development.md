@@ -56,6 +56,10 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 | `tests/api_test.lua` | The public API: clients, panels, themes, targets, combat and the example addon |
 | `tests/links_test.lua` | Links to library entries and the conversion of older saved data |
 | `tests/saved_data_test.lua` | Refusing saved data of a newer version and the backup before a conversion |
+| `tests/json_test.lua` | JSON text: round trips, escapes, numbers and broken input |
+| `tests/base64_test.lua` | Base64 text: the standard examples, every byte and broken input |
+| `tests/transfer_test.lua` | Export strings, the stored format 1 string, older data versions, name clashes, themes and links during an import, and items that are refused |
+| `tests/transfer_options_test.lua` | The export lists and the steps of the import on the Import and export page |
 | `tests/library_options_test.lua` | The order of the form and the help on the library pages |
 | `tests/log_test.lua` | The log and the error handler |
 | `tests/minimap_button_test.lua` | The minimap button's clicks, menu, dragging and position, and the setting that brings it back |
@@ -64,7 +68,7 @@ The command prints each failed test and ends with a count. Its exit code is 0 wh
 
 `tests/wow.lua` stands in for the game. It provides `CreateFrame`, `UIParent`, `C_Timer` and the other game functions the engine and the API call, with frames that record their size, anchors and visibility. `wow.loadApi()` runs the addon's files in TOC order up to `Api.lua`, as the game would. `wow.loadLibrary()` also loads `App/Links.lua`, `App/Store.lua` and `App/Library.lua`, with small stand-ins for `LibStub`, AceDB-3.0 and, when a test passes one, LibSharedMedia-3.0, so the library listing can be tested without Ace3. `wow.loadMinimapButton()` adds `App/GeneralOptions.lua` and `App/MinimapButton.lua`, with stand-ins for the minimap, the editor and the menu. `wow.loadAboutOptions()` adds `App/AboutOptions.lua` to the API files. `wow.tick()` fires the timers, `wow.resize()` changes a frame's size and `wow.inCombat` switches combat on.
 
-The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua`, `App/LibraryOptions.lua`, `App/Editor.lua` and `App/Startup.lua` with a stand-in for the dialog, and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
+The editor in `App/` is not loaded by the tests, apart from `App/ColorText.lua`, `App/LibraryOptions.lua`, `App/TransferOptions.lua`, `App/Editor.lua` and `App/Startup.lua` with a stand-in for the dialog, and the files named above. It needs the Ace3 libraries and real frames, so check it in game.
 
 To add a test file, list it in `tests/run.lua`.
 
